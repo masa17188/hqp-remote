@@ -20,7 +20,7 @@
   h1 small { font-size:12px; color:var(--dim); font-weight:400; text-align:right; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
   .dimt { font-size:13px; color:var(--dim); }
-  .name { font-size:18px; font-weight:600; margin:2px 0 6px; word-break:break-all; }
+  .name { font-size:18px; font-weight:600; margin:2px 0 6px; overflow-wrap:anywhere; }
   .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .badge { font-size:13px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--dim); white-space:nowrap; }
   .badge.play { color:var(--ok); border-color:#2f5a3c; }
@@ -109,7 +109,7 @@
   input[type=number] { flex:1; min-width:0; font:inherit; font-size:15px; color:var(--text); background:#24282c; border:1px solid var(--line); border-radius:10px; padding:10px 8px; color-scheme:dark; }
   .dlg { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
   .dlgbox { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; width:100%; max-width:420px; }
-  .dlgbox #dlg_msg { white-space:pre-line; font-size:16px; line-height:1.5; margin-bottom:14px; word-break:break-all; }
+  .dlgbox #dlg_msg { white-space:pre-line; font-size:16px; line-height:1.5; margin-bottom:14px; overflow-wrap:anywhere; }
   .dlgbox input { width:100%; font:inherit; font-size:16px; color:var(--text); background:#24282c; border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:14px; }
   .dlgbtns { display:flex; gap:10px; }
   .dlgbtns button { flex:1; padding:12px; font-size:16px; }

@@ -1,10 +1,10 @@
 # HQP Remote — 手机切换 HQPlayer 配置 / Phone remote for HQPlayer profiles
 
-用手机浏览器切换 HQPlayer Desktop（Windows）里保存的配置。不用装 App，不用装第三方库。
-Switch saved HQPlayer Desktop (Windows) profiles from your phone's browser. No app store, no extra libraries.
+用手机浏览器切换 HQPlayer Desktop（Windows）里保存的配置。不用装 App（另有可选的安卓 App 用来开机），不用装第三方库。
+Switch saved HQPlayer Desktop (Windows) profiles from your phone's browser. No app needed (an optional Android app adds power-on), no extra libraries.
 
 作者 / Author：**Marcus17** · Toronto · https://github.com/masa17188
-许可 / License：MIT（见 LICENSE） · 版本 / Version：1.0.0
+许可 / License：MIT（见 LICENSE） · 版本 / Version：1.0.1
 
 > 非 Signalyst 官方软件。HQPlayer 是 Signalyst 的商标。
 > Not affiliated with Signalyst. HQPlayer is a trademark of Signalyst.
@@ -82,7 +82,9 @@ HQPlayer 5/6 只接受 Signalyst 官方客户端（带加密验证）发来的"�
   - 盲听：A、B 每轮随机叫做 X 和 Y。两个都听过才能选；选完马上揭晓。结束时显示每边几票，以及"随便选也能出现这么一边倒"的概率（二项检验）：低于 5% 才说明真的听得出差别。可以选择改用胜出的那个，或恢复测试前的。最近 20 次结果保存在 `blind_results.json`。
 - **开机后自动启动 HQPlayer**（"电脑电源"里设置）：用 App 开机时启动（默认）/ 每次开机都启动 / 不启动，可以指定用哪套配置（默认用上次的）。需要 Windows 自动登录，遥控服务才会在开机后运行。
 - **问题提醒**：服务每 5 秒看一次 HQPlayer，遇到削波（每首歌提醒一次）、处理速度连续 3 次低于 1.1× 实时、网桥上的解码器断开超过 20 秒、在等解码器开机、定时任务失败，就记一条提醒。手机 App 通过 `GET /api/alerts?since=<上次的编号>&boot=<boot>` 读取并弹通知。
-- 安卓 App（开机按钮、下拉菜单快捷开关、通知）不在这个包里：它的默认设置是某一台电脑的地址和网卡 MAC。
+- **安卓 App**（可选，`HQPRemote-v1.0.1.apk`，在 Releases 里下载）：把遥控页面包成 App，并加上网页做不到的三件事：电脑关着时一键**开机 / 唤醒**（网络唤醒）、下拉菜单里的"HQP 开机"快捷开关、出问题时的手机通知。第一次打开会让你填电脑地址（install.bat 显示的那个）和用来开机的网卡 MAC。
+  - 开机需要：电脑用**有线网卡**连路由器，BIOS 里打开网络唤醒（Wake on LAN / Power On By PCI-E），Windows 关闭"快速启动"；开机后要自动运行遥控服务，Windows 需要设置成自动登录。
+  - 源代码在 `android/`，用 `android/build.ps1` 编译（JDK 17 + Android SDK 35，不需要 Gradle）。自己编译要用自己的签名密钥，见脚本开头的说明。
 
 #### 音色 EQ
 - **音色 EQ**：在 config.json 的 `"eq": {"presets": [...]}` 里定义预设，每个预设有 `id`、`label`（名称）、`hint`（适合的音乐）、`process`（HQPlayer 的 IIR 写法，例如 `iir:type=peak;f=7000;q=2;g=-2;p=m`，多段用逗号连接）、`gain`（预留余量，dB）；`"mono": true` 表示左右合成单声道，`"crossmix": 0.25` 表示每个声道混入 25% 的另一侧。页面上的"盲听对比"可以比较卷积，也可以比较 EQ 预设；EQ 盲听会自动调音量补偿预设的余量。卷积切换条可以用 `variant_title` 加标题、`variant_notes` 给每套写说明。`id` 为空的那个是"原声"。
@@ -160,7 +162,9 @@ The toggle takes any number of options and wraps onto more lines when they do no
   - Blind: A and B are randomly called X and Y each round. You can pick only after hearing both, and each pick is revealed at once. At the end you see the votes and how likely so one-sided a split is from pure guessing (binomial test); below 5% means you really hear a difference. You can then keep the winner or restore what was in use. The last 20 results are kept in `blind_results.json`.
 - **Start HQPlayer after power-on** (under PC power): when the app powers the PC on (default) / after every boot / never, with a chosen profile (default: the last one). Windows must sign in automatically for the remote service to run after a boot.
 - **Problem alerts**: the service checks HQPlayer every 5 s and records an alert for clipping (once per track), processing speed under 1.1× realtime three times in a row, a bridge's DAC disconnected for over 20 s, waiting for the DAC, and failed timers. A phone app reads them with `GET /api/alerts?since=<last id>&boot=<boot>` and shows notifications.
-- The Android app (power-on button, quick-settings tile, notifications) is not in this package: its defaults are one particular PC's address and network card MAC.
+- **Android app** (optional, `HQPRemote-v1.0.1.apk` under Releases): wraps the remote page and adds what a web page cannot do: one-tap **power on / wake** for the PC (Wake-on-LAN), an "HQP power on" quick-settings tile, and phone notifications for problems. On first launch it asks for the PC's address (the one install.bat shows) and the MAC of the network card used for waking.
+  - Power-on needs: the PC on a **wired** network card, Wake-on-LAN enabled in the BIOS (Wake on LAN / Power On By PCI-E), Windows Fast Startup off; for the remote service to run after power-on, Windows must sign in automatically.
+  - Source is in `android/`, built with `android/build.ps1` (JDK 17 + Android SDK 35, no Gradle). Building it yourself needs your own signing key; see the notes at the top of the script.
 
 #### Tone EQ
 - **Tone EQ**: define presets in config.json under `"eq": {"presets": [...]}`, each with `id`, `label`, `hint` (suitable music), `process` (HQPlayer IIR syntax such as `iir:type=peak;f=7000;q=2;g=-2;p=m`, sections joined by commas) and `gain` (headroom in dB); `"mono": true` sums left and right, `"crossmix": 0.25` mixes 25% of each channel into the other. The "Compare / blind test" panel compares convolutions or EQ presets; the EQ blind test adjusts the volume to make up for each preset's headroom. `variant_title` and `variant_notes` add a heading and per-convolution notes to the convolution bar. The preset with an empty `id` is "off".

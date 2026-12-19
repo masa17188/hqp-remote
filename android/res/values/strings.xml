@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HQP 遥控</string>
+    <string name="checking">正在连接电脑…</string>
+    <string name="pc_off">连不上电脑：可能已关机或睡眠，或者手机没连家里 WiFi。</string>
+    <string name="cant_reach">遥控页面打不开。</string>
+    <string name="wake">开机 / 唤醒电脑</string>
+    <string name="retry">重新连接</string>
+    <string name="settings">设置</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="f_host">电脑地址（IP:端口）</string>
+    <string name="f_mac">电脑网卡 MAC（唤醒用）</string>
+    <string name="f_bcast">广播地址</string>
+    <string name="f_pin">PIN 码（电脑上没设就留空）</string>
+    <string name="f_notify">出问题时通知我</string>
+    <string name="f_notify_hint">削波、处理速度不够、解码器断开、定时任务失败时弹通知。需要在后台运行，会多耗一点电；要通知稳定，请点“应用权限”，把省电策略设为“无限制”并允许自启动。</string>
+    <string name="app_perms">应用权限</string>
+    <string name="bad_mac">MAC 地址格式不对，请在设置里检查。</string>
+    <string name="sending">正在发送开机信号…</string>
+    <string name="waiting">已发送开机信号，等待电脑启动</string>
+    <string name="readying">电脑已开机，正在启动 HQPlayer…</string>
+    <string name="wake_timeout">4 分钟内没等到电脑。若电脑已开机但停在登录界面，遥控服务不会运行（需要设置自动登录 Windows）；也可以再点一次开机。</string>
+    <string name="send_failed">发送失败：</string>
+    <string name="setup_needed">请先点“设置”，填上电脑地址。地址在电脑上运行 install.bat 时会显示，例如 192.168.1.20:8765。</string>
+    <string name="f_setup_hint">电脑地址：电脑上运行 install.bat 时显示的地址。MAC：开机用，填电脑上打开了网络唤醒的那块有线网卡的地址（在电脑上运行 getmac /v 可以看到）；广播地址一般是把 IP 最后一段换成 255。不用开机功能可以不填这两项。</string>
+
+    <string name="tile_label">HQP 开机</string>
+    <string name="tile_checking">检查中…</string>
+    <string name="tile_on">电脑已开机 · 点击打开</string>
+    <string name="tile_off">点击开机</string>
+    <string name="tile_waking">正在开机…</string>
+    <string name="n_waiting">已发送开机信号，正在等电脑启动…</string>
+    <string name="n_timeout">5 分钟内没等到电脑：可能没被唤醒，或停在 Windows 登录界面。</string>
+    <string name="n_up">电脑已开机。</string>
+    <string name="n_ready">准备好了：%1$s</string>
+    <string name="n_dac">电脑已开机，HQPlayer 在等解码器开机：打开解码器后会自动启动。</string>
+    <string name="n_stuck">电脑已开机，但 HQPlayer 卡在报错窗口：打开 App 点“重新启动 HQPlayer”。</string>
+    <string name="n_slow">电脑已开机，但 HQPlayer 2 分钟内没准备好，打开 App 看看。</string>
+
+    <string name="ch_alerts">播放问题</string>
+    <string name="ch_power">开机</string>
+    <string name="ch_monitor">后台监测（可以关掉这个通知）</string>
+    <string name="mon_title">HQP 遥控在留意播放问题</string>
+    <string name="mon_text">在家里 WiFi 下每 20 秒检查一次。不需要时在 App 设置里关掉“出问题时通知我”。</string>
+    <string name="k_clip">削波</string>
+    <string name="k_slow">处理速度不够</string>
+    <string name="k_output">解码器没连上</string>
+    <string name="k_dac">在等解码器开机</string>
+    <string name="k_schedule">定时任务失败</string>
+    <string name="k_ready">开机后启动失败</string>
+</resources>

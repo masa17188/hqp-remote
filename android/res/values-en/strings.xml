@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HQP Remote</string>
+    <string name="checking">Connecting to the PC…</string>
+    <string name="pc_off">Can\'t reach the PC: it may be off or asleep, or the phone is not on the home Wi-Fi.</string>
+    <string name="cant_reach">The remote page did not load.</string>
+    <string name="wake">Power on / wake PC</string>
+    <string name="retry">Reconnect</string>
+    <string name="settings">Settings</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="f_host">PC address (IP:port)</string>
+    <string name="f_mac">PC network card MAC (for wake)</string>
+    <string name="f_bcast">Broadcast address</string>
+    <string name="f_pin">PIN (leave empty if none is set on the PC)</string>
+    <string name="f_notify">Notify me about problems</string>
+    <string name="f_notify_hint">Clipping, processing too slow, DAC disconnected, a timer that failed. Runs in the background and uses a little more battery; for reliable alerts, tap \"App permissions\" and allow unrestricted battery use and autostart.</string>
+    <string name="app_perms">App permissions</string>
+    <string name="bad_mac">The MAC address is not valid; check Settings.</string>
+    <string name="sending">Sending the wake signal…</string>
+    <string name="waiting">Wake signal sent, waiting for the PC</string>
+    <string name="readying">The PC is on, starting HQPlayer…</string>
+    <string name="wake_timeout">The PC did not come up within 4 minutes. If it stops at the Windows sign-in screen the remote service does not run (Windows must sign in automatically). You can also try waking it again.</string>
+    <string name="send_failed">Sending failed: </string>
+    <string name="setup_needed">Tap Settings and enter the PC\'s address first. install.bat shows it on the PC, for example 192.168.1.20:8765.</string>
+    <string name="f_setup_hint">PC address: the address install.bat shows on the PC. MAC: used to power the PC on; enter the address of the wired network card that has Wake-on-LAN turned on (run getmac /v on the PC to see it). The broadcast address is usually the IP with its last part changed to 255. Leave both empty if you do not need power-on.</string>
+
+    <string name="tile_label">HQP power on</string>
+    <string name="tile_checking">Checking…</string>
+    <string name="tile_on">PC is on · tap to open</string>
+    <string name="tile_off">Tap to power on</string>
+    <string name="tile_waking">Powering on…</string>
+    <string name="n_waiting">Wake signal sent, waiting for the PC…</string>
+    <string name="n_timeout">The PC did not come up within 5 minutes: it may not have woken, or it stopped at the Windows sign-in screen.</string>
+    <string name="n_up">The PC is on.</string>
+    <string name="n_ready">Ready: %1$s</string>
+    <string name="n_dac">The PC is on; HQPlayer is waiting for the DAC: switch it on and HQPlayer starts by itself.</string>
+    <string name="n_stuck">The PC is on, but HQPlayer is stuck on an error: open the app and tap \"Restart HQPlayer\".</string>
+    <string name="n_slow">The PC is on, but HQPlayer was not ready within 2 minutes; open the app to check.</string>
+
+    <string name="ch_alerts">Playback problems</string>
+    <string name="ch_power">Power on</string>
+    <string name="ch_monitor">Background watch (you can turn this notification off)</string>
+    <string name="mon_title">HQP Remote is watching for playback problems</string>
+    <string name="mon_text">Checks every 20 s on the home Wi-Fi. Turn \"Notify me about problems\" off in the app\'s settings if you don\'t need it.</string>
+    <string name="k_clip">Clipping</string>
+    <string name="k_slow">Processing too slow</string>
+    <string name="k_output">DAC not connected</string>
+    <string name="k_dac">Waiting for the DAC</string>
+    <string name="k_schedule">Timer failed</string>
+    <string name="k_ready">Start after power-on failed</string>
+</resources>
