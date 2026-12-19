@@ -1,0 +1,9 @@
+{
+  "name": "HQP Remote",
+  "short_name": "HQP Remote",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f6f2",
+  "theme_color": "#111315",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

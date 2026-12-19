@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f6f3ee"/><stop offset="1" stop-color="#e9e4da"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a5510"/><stop offset=".22" stop-color="#c9962b"/><stop offset=".42" stop-color="#fff3b8"/>
+      <stop offset=".55" stop-color="#e3b84f"/><stop offset=".78" stop-color="#9a6c18"/><stop offset="1" stop-color="#e9c766"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#7a5510" flood-opacity=".35"/></filter>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#stone)"/>
+    <g fill="none" stroke="#8d8a84" stroke-linecap="round" filter="url(#soft)" opacity=".38">
+      <path d="M-20 120 C60 150 110 90 190 140 S300 230 360 200 470 150 540 190" stroke-width="3"/>
+      <path d="M150 140 C170 190 140 230 180 270" stroke-width="1.6"/>
+      <path d="M-30 380 C80 350 140 420 240 390 S380 300 540 350" stroke-width="2.4"/>
+      <path d="M320 380 C330 430 300 470 330 540" stroke-width="1.4"/>
+      <path d="M380 -20 C360 60 420 90 400 160" stroke-width="1.2"/>
+    </g>
+  </g>
+  <g filter="url(#glow)">
+    <circle cx="256" cy="256" r="178" fill="none" stroke="url(#gold)" stroke-width="12"/>
+    <circle cx="256" cy="256" r="158" fill="none" stroke="url(#gold)" stroke-width="3" opacity=".8"/>
+    <path d="M136 256c20-80 40-80 60 0c20 80 40 80 60 0c20-80 40-80 60 0c20 80 40 80 60 0" fill="none" stroke="url(#gold)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

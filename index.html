@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111315">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HQP Remote">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>HQP Remote</title>
+<style>
+  :root { --bg:#111315; --card:#1b1e21; --line:#2a2e33; --text:#e9e6df; --dim:#8d9096; --gold:#e0b25c; --ok:#6cc58a; --err:#e06a5c; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden] { display:none !important; }
+  body { margin:0 auto; background:var(--bg); color:var(--text); font:16px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+         padding:max(14px,env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); max-width:640px; }
+  h1 { font-size:20px; margin:4px 2px 12px; font-weight:600; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  h1 small { font-size:12px; color:var(--dim); font-weight:400; text-align:right; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .dimt { font-size:13px; color:var(--dim); }
+  .name { font-size:18px; font-weight:600; margin:2px 0 6px; word-break:break-all; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .badge { font-size:13px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--dim); white-space:nowrap; }
+  .badge.play { color:var(--ok); border-color:#2f5a3c; }
+  .track { margin:10px 0 2px; padding-top:10px; border-top:1px solid var(--line); }
+  .track b { display:block; font-size:15px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .clip { color:var(--err); font-size:13px; margin-top:4px; }
+  .bar { height:3px; background:#2b2f34; border-radius:2px; margin-top:8px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--gold); width:0; }
+  .vol { display:flex; align-items:center; gap:10px; margin-top:12px; }
+  .vol input[type=range] { flex:1; accent-color:var(--gold); height:32px; }
+  .vol .v { width:64px; text-align:right; font-variant-numeric:tabular-nums; font-size:14px; }
+  .vol button { width:44px; height:40px; font-size:18px; flex:none; }
+  .vol button.on { border-color:var(--err); color:var(--err); }
+  h2 { font-size:14px; color:var(--dim); font-weight:500; margin:18px 2px 8px; letter-spacing:.04em; display:flex; align-items:center; gap:8px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#555; display:inline-block; }
+  .dot.up { background:var(--ok); } .dot.down { background:var(--err); }
+  .dot + em { font-style:normal; font-size:12px; }
+  .seg { display:flex; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:3px; margin:0 0 10px; }
+  .seg { flex-wrap:wrap; }
+  .seg button { flex:1 0 auto; border:0; background:none; padding:8px 6px; border-radius:8px; color:var(--dim); font-size:14px; white-space:nowrap; }
+  .seg button.on { background:#2b2f34; color:var(--text); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  button { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:12px; cursor:pointer; }
+  .p { padding:14px 10px; text-align:left; min-height:62px; word-break:break-all; }
+  .p b { display:block; font-size:16px; font-weight:600; }
+  .p i { font-style:normal; font-size:13px; color:var(--gold); letter-spacing:1px; }
+  .p.active { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
+  .p.off { opacity:.4; }
+  .p:active, .vol button:active, .chip:active { transform:scale(.97); }
+  .p.wide { grid-column:1 / -1; }
+  .empty { color:var(--dim); font-size:14px; padding:8px 2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+  .chip { padding:9px 14px; border-radius:99px; font-size:14px; }
+  .chip.add { color:var(--dim); border-style:dashed; }
+  .chip .x { margin-left:8px; color:var(--err); }
+  #toast { position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#2b2f34; border:1px solid var(--line);
+           padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; z-index:9; }
+  #toast.show { opacity:1; } #toast.err { border-color:var(--err); color:#f3b0a8; }
+  .busy { opacity:.5; pointer-events:none; }
+  details.fold { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:0 14px; margin-bottom:12px; }
+  details.fold summary { list-style:none; padding:14px 0; font-weight:600; display:flex; cursor:pointer; gap:8px; }
+  details.fold summary::-webkit-details-marker { display:none; }
+  details.fold summary::after { content:"▾"; color:var(--dim); }
+  details.fold[open] summary::after { content:"▴"; }
+  details.fold summary b { white-space:nowrap; }
+  details.fold summary span { font-weight:400; font-size:13px; color:var(--dim); margin-left:auto; align-self:center; text-align:right; }
+  .opt { display:flex; align-items:center; gap:10px; margin:0 0 10px; }
+  .opt label { width:84px; flex:none; font-size:14px; color:var(--dim); }
+  select, input[type=time] { flex:1; min-width:0; font:inherit; font-size:15px; color:var(--text); background:#24282c; border:1px solid var(--line);
+           border-radius:10px; padding:10px 8px; color-scheme:dark; }
+  .hint { font-size:12px; color:var(--dim); margin:2px 0 14px; }
+  .sched { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; }
+  .sched .t { font-variant-numeric:tabular-nums; font-weight:600; width:48px; }
+  .sched .n { flex:1; min-width:0; word-break:break-all; }
+  .sched .n small { display:block; color:var(--dim); font-size:12px; }
+  .sched button { padding:6px 10px; font-size:13px; }
+  .sched input[type=checkbox], .chk input { width:20px; height:20px; accent-color:var(--gold); }
+  .chk { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--dim); margin:0 0 10px; }
+  .btnrow { display:flex; gap:8px; margin-bottom:14px; }
+  .btnrow button { flex:1; padding:12px; }
+  .danger { color:var(--err); }
+  .pend { display:flex; align-items:center; gap:10px; margin-top:12px; padding:10px 12px; border:1px solid #5a4a2a; border-radius:10px; font-size:14px; color:var(--gold); }
+  .pend span { flex:1; font-variant-numeric:tabular-nums; }
+  .pend button { padding:6px 12px; font-size:13px; }
+  .warn { margin-top:10px; font-size:13px; color:var(--err); }
+  .spd { margin-top:10px; }
+  .spd button { width:100%; padding:10px; font-size:14px; }
+  .spdbox { margin-top:8px; font-variant-numeric:tabular-nums; font-size:14px; }
+  .spdbox .big { font-size:26px; font-weight:600; color:var(--gold); }
+  .spdbox .big.bad { color:var(--err); }
+  .spdrow { display:flex; justify-content:space-between; color:var(--dim); font-size:13px; margin-top:2px; }
+  .spark { display:flex; align-items:flex-end; gap:3px; height:28px; margin-top:6px; }
+  .spark i { flex:1; background:var(--gold); border-radius:2px 2px 0 0; min-height:2px; opacity:.8; }
+  .stepper { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px 8px; margin:0 0 10px; }
+  .stepper .top { display:flex; justify-content:space-between; font-size:14px; color:var(--dim); }
+  .stepper .top b { color:var(--gold); font-weight:600; }
+  .stepper input { width:100%; accent-color:var(--gold); height:30px; margin:2px 0 0; }
+  .stepper .ticks { display:flex; justify-content:space-between; font-size:12px; color:var(--dim); padding:0 2px; }
+  .tgl { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:13px; color:var(--dim); font-weight:400; letter-spacing:0; }
+  .tgl input { width:20px; height:20px; accent-color:var(--gold); margin:0; }
+  .days { display:flex; gap:4px; flex:1 1 100%; flex-wrap:wrap; }
+  .days button { flex:1 0 34px; padding:7px 0; font-size:13px; border-radius:8px; color:var(--dim); }
+  .days button.on { border-color:var(--gold); color:var(--text); background:#2b2f34; }
+  .days button.pre { flex:0 0 auto; padding:7px 10px; }
+  .sched .acts { display:flex; gap:6px; }
+  input[type=number] { flex:1; min-width:0; font:inherit; font-size:15px; color:var(--text); background:#24282c; border:1px solid var(--line); border-radius:10px; padding:10px 8px; color-scheme:dark; }
+  .dlg { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:20px; z-index:20; }
+  .dlgbox { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; width:100%; max-width:420px; }
+  .dlgbox #dlg_msg { white-space:pre-line; font-size:16px; line-height:1.5; margin-bottom:14px; word-break:break-all; }
+  .dlgbox input { width:100%; font:inherit; font-size:16px; color:var(--text); background:#24282c; border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:14px; }
+  .dlgbtns { display:flex; gap:10px; }
+  .dlgbtns button { flex:1; padding:12px; font-size:16px; }
+  .dlgbtns button.go { background:var(--gold); color:#111; border-color:var(--gold); font-weight:600; }
+  .dlgbtns button.go.red { background:var(--err); border-color:var(--err); color:#fff; }
+  .start { background:var(--gold); color:#111; border-color:var(--gold); font-weight:600; font-size:17px; padding:14px !important; }
+  .abbtns { display:flex; gap:10px; margin:4px 0 10px; }
+  .abbtns button { flex:1; min-width:0; padding:16px 6px; font-size:22px; font-weight:600; border-radius:14px; }
+  .abbtns button small { display:block; font-size:12px; font-weight:400; color:var(--dim); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .abbtns button.on { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); color:var(--gold); }
+  .abbtns button.pick { font-size:16px; padding:13px 6px; }
+  .abbtns button:disabled { opacity:.4; }
+  .abres { font-size:14px; margin:2px 0 10px; color:var(--gold); }
+  .abhist { font-size:12px; color:var(--dim); border-top:1px solid var(--line); padding:8px 0 12px; line-height:1.7; }
+  select:disabled { opacity:.6; }
+  .eqgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
+  .eqb { padding:8px 4px; text-align:center; border-radius:10px; min-height:52px; min-width:0; }
+  .eqb b { display:block; font-size:15px; font-weight:600; white-space:nowrap; }
+  .eqb small { display:block; font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .eqb.on { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
+  .eqb.on b { color:var(--gold); }
+  .eqb.want { border-color:var(--gold); border-style:dashed; }
+  .eqb.na { opacity:.35; }
+  .eqb:active { transform:scale(.97); }
+  .eqnote { font-size:13px; color:var(--gold); margin:0 0 8px; }
+  .themeseg { margin:-4px 0 12px; }
+  .credit { text-align:center; font-size:11px; color:var(--dim); letter-spacing:.12em; margin:22px 0 4px; opacity:.8; }
+  body.gold .credit { font-family:Georgia,"Times New Roman",serif; color:#9a7424; }
+  h1 { align-items:flex-end; }
+  #title { display:flex; flex-direction:column; line-height:1.15; font-size:24px; flex:none; }
+  #title .sub { font-size:10.5px; font-weight:500; letter-spacing:.24em; white-space:nowrap; text-transform:uppercase; color:var(--dim); margin-top:3px; }
+  body.gold #title .sub { font-family:Georgia,"Times New Roman",serif; color:#9a7424; -webkit-text-fill-color:#9a7424; filter:none; }
+  .themeseg button { font-size:13px; padding:6px; }
+
+  /* ===== 金装脑放: polished white marble with shining gold ===== */
+  body.gold { --bg:#f8f6f2; --card:#fdfcfa; --line:#e4dccb; --text:#29241b; --dim:#8a8172; --gold:#b8892a; --ok:#3f8a57; --err:#b5473a;
+    --field:#ffffff; --on:#fbf3dc; color-scheme:light;
+    --foil-text:linear-gradient(115deg,#6e4c0e 0%,#a87a1e 20%,#e0b44a 36%,#f6dc86 44%,#c99a32 54%,#80590f 70%,#c4952c 86%,#e9c766 93%,#8a6214 100%);
+    --foil:linear-gradient(115deg,#7a5510 0%,#b8862a 18%,#f3d77c 34%,#fff8d2 42%,#e3b84f 52%,#9a6c18 68%,#d9ad45 84%,#fff1b8 92%,#a97a1f 100%);
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(125deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,0) 35%,rgba(255,255,255,0) 60%,rgba(255,255,255,.55) 80%,rgba(255,255,255,0) 100%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='v' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.0035 0.009' numOctaves='6' seed='11'/><feColorMatrix type='matrix' values='0 0 0 0 0.42  0 0 0 0 0.41  0 0 0 0 0.40  1 0 0 0 0'/><feComponentTransfer><feFuncA type='table' tableValues='0 0 0 0 0 0 .05 .55 .05 0 0 0 0 0 0'/></feComponentTransfer><feGaussianBlur stdDeviation='0.6'/></filter><filter id='w' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.006 0.016' numOctaves='5' seed='3'/><feColorMatrix type='matrix' values='0 0 0 0 0.55  0 0 0 0 0.53  0 0 0 0 0.50  1 0 0 0 0'/><feComponentTransfer><feFuncA type='table' tableValues='0 0 0 0 0 0 0 .3 0 0 0 0 0 0'/></feComponentTransfer></filter><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='3' seed='5'/><feColorMatrix type='matrix' values='0 0 0 0 0.6  0 0 0 0 0.58  0 0 0 0 0.55  0 0 0 -2.2 1.25'/></filter><rect width='100%' height='100%' filter='url(%23c)' opacity='0.11'/><rect width='100%' height='100%' filter='url(%23w)'/><rect width='100%' height='100%' filter='url(%23v)'/></svg>");
+    background-attachment:fixed; background-size:100% 100%, 900px 900px; }
+  @keyframes goldshine { 0% { background-position:0% 50%; } 100% { background-position:200% 50%; } }
+  body.gold h1 #title, body.gold .start, body.gold .dlgbtns button.go { background-image:var(--foil); background-size:200% 100%; animation:goldshine 6s linear infinite; }
+  body.gold h1 { font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif; letter-spacing:.06em; }
+  body.gold h1 #title { background-image:var(--foil-text); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:700; filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 1px 1px rgba(120,85,20,.35)); }
+  body.gold h2 { color:#8f6a1e; font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif; letter-spacing:.08em; text-shadow:0 1px 0 #fff; }
+  body.gold .card, body.gold details.fold, body.gold .stepper, body.gold .dlgbox {
+    background:linear-gradient(160deg,rgba(255,255,255,.96) 0%,rgba(253,252,250,.93) 60%,rgba(246,242,234,.94) 100%);
+    border:1px solid var(--line); box-shadow:0 1px 0 #fff inset, 0 8px 22px rgba(110,90,50,.10); }
+  body.gold .card { position:relative; }
+  body.gold .card::before { content:""; position:absolute; left:14px; right:14px; top:-1px; height:2px; border-radius:2px; background:var(--foil); background-size:200% 100%; animation:goldshine 6s linear infinite; }
+  body.gold button { background:var(--field); box-shadow:0 1px 2px rgba(110,90,50,.08); }
+  body.gold .p.active, body.gold .eqb.on, body.gold .abbtns button.on {
+    border:1.5px solid transparent; box-shadow:0 0 14px rgba(232,190,80,.35);
+    background:linear-gradient(180deg,#fffdf6,#fbf1d6) padding-box, var(--foil) border-box; background-size:100% 100%, 200% 100%; animation:goldshine 6s linear infinite; }
+  body.gold .p b, body.gold .eqb b { color:var(--text); }
+  body.gold .p.active b, body.gold .eqb.on b, body.gold .abbtns button.on { color:#8a6214; }
+  body.gold .p i, body.gold .stepper .top b { color:#c4952c; text-shadow:0 0 6px rgba(240,200,90,.55); }
+  body.gold .seg { background:rgba(250,248,243,.92); }
+  body.gold .seg button.on, body.gold .days button.on { background:linear-gradient(180deg,#fffaf0,#f8ebc6); color:#8a6214; box-shadow:inset 0 0 0 1px #e3c77c; }
+  body.gold .bar { background:#ece5d6; }
+  body.gold .bar i, body.gold .spark i { background:var(--foil); background-size:200% 100%; }
+  body.gold .start, body.gold .dlgbtns button.go { color:#fffdf4; border-color:#a77a1d; text-shadow:0 1px 1px rgba(90,60,10,.55); box-shadow:0 4px 14px rgba(200,150,50,.35), inset 0 1px 0 rgba(255,255,255,.6); }
+  body.gold .dlgbtns button.go.red { background:var(--err); border-color:var(--err); text-shadow:none; animation:none; box-shadow:none; }
+  body.gold select, body.gold input[type=time], body.gold input[type=number], body.gold .dlgbox input { background:var(--field); color-scheme:light; }
+  body.gold #toast { background:#fffdf7; color:var(--text); border-color:#d9b45a; box-shadow:0 6px 18px rgba(110,90,50,.18); }
+  body.gold #toast.err { color:var(--err); border-color:var(--err); }
+  body.gold .badge.play { border-color:#9cc8a9; }
+  body.gold .pend { border-color:#e3c77c; background:#fffaeb; }
+  body.gold .dlg { background:rgba(60,50,30,.3); }
+  body.gold .dot { background:#c9c0ae; }
+  body.gold .dot.up { background:var(--ok); } body.gold .dot.down { background:var(--err); }
+  body.gold .vol input[type=range], body.gold .stepper input, body.gold input[type=checkbox] { accent-color:#c4952c; }
+  body.gold input[type=range] { -webkit-appearance:none; appearance:none; background:transparent; }
+  body.gold input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:linear-gradient(90deg,#e8dcc0,#f1e8d4); box-shadow:inset 0 1px 1px rgba(110,90,50,.2); }
+  body.gold input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:20px; height:20px; margin-top:-8px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff8d2 0%,#f0cf6e 30%,#b8862a 70%,#7a5510 100%); border:1px solid #9a6c18; box-shadow:0 1px 4px rgba(120,85,20,.45); }
+  body.gold input[type=range]::-moz-range-track { height:4px; border-radius:2px; background:#ece2cb; }
+  body.gold input[type=range]::-moz-range-thumb { width:20px; height:20px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff8d2,#f0cf6e 30%,#b8862a 70%,#7a5510); border:1px solid #9a6c18; }
+  @media (prefers-reduced-motion: reduce) { body.gold * { animation:none !important; } }
+</style>
+</head>
+<body>
+<h1><span id="title">HQP Remote</span><small id="hqpver"></small></h1>
+<div class="seg themeseg" id="theme"><button data-th="">科学HIFI</button><button data-th="gold">金装脑放</button></div>
+<script>
+(function () {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  function applyTheme(th) {
+    document.body.classList.toggle("gold", th === "gold");
+    if (meta) meta.content = th === "gold" ? "#f8f6f2" : "#111315";
+    for (const b of document.getElementById("theme").children) b.className = (b.dataset.th === th) ? "on" : "";
+  }
+  if (!(new URLSearchParams(location.search).get("lang") || navigator.language || "").toLowerCase().startsWith("zh")) { const bs = document.getElementById("theme").children; bs[0].textContent = "Scientific HiFi"; bs[1].textContent = "Gold & Marble"; }
+  applyTheme(localStorage.getItem("theme") || "");
+  document.getElementById("theme").onclick = e => {
+    const th = e.target.dataset && e.target.dataset.th; if (th === undefined) return;
+    localStorage.setItem("theme", th); applyTheme(th);
+  };
+})();
+</script>
+
+<div class="card">
+  <div class="dimt" id="l_cur"></div>
+  <div class="name" id="cur">…</div>
+  <div class="row"><span id="out" class="dimt">—</span><span id="st" class="badge">—</span></div>
+  <div class="track" id="track" hidden>
+    <b id="song"></b><div class="dimt" id="artist"></div><div class="dimt" id="fmt"></div>
+    <div class="clip" id="clips" hidden></div>
+    <div class="bar"><i id="pos"></i></div>
+  </div>
+  <div class="btnrow" id="hqpctl" hidden style="margin:12px 0 4px"><button id="hqpstart" class="start"></button></div>
+  <div class="pend" id="pend" hidden><span id="pend_t"></span><button id="pend_x"></button></div>
+  <div class="warn" id="sleepwarn" hidden></div>
+  <div class="warn" id="outwarn" hidden></div>
+  <div class="spd" id="spd" hidden><button id="spd_go"></button>
+    <div class="spdbox" id="spdbox" hidden>
+      <div class="row"><span class="big" id="spd_v">—</span><span class="dimt" id="spd_left"></span></div>
+      <div class="spdrow"><span id="spd_fill"></span><span id="spd_out"></span></div>
+      <div class="spark" id="spd_bars"></div>
+      <div class="dimt" id="spd_sum" style="margin-top:6px"></div>
+    </div>
+  </div>
+  <div class="vol">
+    <button id="mute" aria-label="mute">🔇</button>
+    <input type="range" id="vslider" step="0.5">
+    <span class="v" id="vol">—</span>
+  </div>
+</div>
+
+<div class="chips" id="scenes"></div>
+
+<details class="fold" id="dsp">
+  <summary><b id="l_dsp"></b><span id="dsp_sum"></span></summary>
+  <div class="seg" id="modes"></div>
+  <div class="opt"><label id="l_f1"></label><select id="f1"></select></div>
+  <div class="opt"><label id="l_fn"></label><select id="fn"></select></div>
+  <div class="opt"><label id="l_sh"></label><select id="sh"></select></div>
+  <div class="opt"><label id="l_rate"></label><select id="rate"></select></div>
+  <div class="hint" id="l_hint"></div>
+</details>
+
+<details class="fold" id="eqbox" hidden>
+  <summary><b id="l_eq"></b><span id="eq_sum"></span></summary>
+  <div class="eqnote" id="eq_note" hidden></div>
+  <div class="eqgrid" id="eqgrid"></div>
+  <div class="hint" id="eq_hint"></div>
+</details>
+
+<details class="fold" id="abbox" hidden>
+  <summary><b id="l_ab"></b><span id="ab_sum"></span></summary>
+  <div class="seg" id="ab_kind"><button data-k="matrix"></button><button data-k="eq"></button></div>
+  <div class="seg" id="ab_mode"><button data-m="ab"></button><button data-m="blind"></button></div>
+  <div class="opt"><label>A</label><select id="ab_a"></select></div>
+  <div class="opt"><label>B</label><select id="ab_b"></select></div>
+  <div id="ab_plain">
+    <div class="abbtns"><button id="ab_pa">A<small></small></button><button id="ab_pb">B<small></small></button></div>
+  </div>
+  <div id="ab_blind">
+    <div class="btnrow" id="ab_startrow"><button id="ab_start" class="start"></button></div>
+    <div id="ab_run" hidden>
+      <div class="row" style="margin-bottom:6px"><b id="ab_round"></b><span class="dimt" id="ab_tally"></span></div>
+      <div class="abbtns"><button id="ab_px">X<small></small></button><button id="ab_py">Y<small></small></button></div>
+      <div class="abbtns"><button id="ab_vx" class="pick"></button><button id="ab_vy" class="pick"></button></div>
+      <div class="abres" id="ab_reveal"></div>
+      <div class="btnrow"><button id="ab_end"></button></div>
+    </div>
+  </div>
+  <div class="hint" id="ab_hint"></div>
+  <div class="abhist" id="ab_hist" hidden></div>
+</details>
+
+<div id="groups"></div>
+
+<details class="fold" id="schedbox" style="margin-top:18px">
+  <summary><b id="l_sched"></b><span id="sched_sum"></span></summary>
+  <div id="schedlist"></div>
+  <div class="sched" style="flex-wrap:wrap">
+    <b id="l_timer" style="flex:1 1 100%;font-size:14px"></b>
+    <select id="t_min" style="flex:0 0 110px"></select>
+    <select id="t_act"></select>
+    <button id="t_go" style="padding:10px 14px"></button>
+  </div>
+  <div class="sched" style="flex-wrap:wrap">
+    <b id="l_newsched" style="flex:1 1 100%;font-size:14px"></b>
+    <input type="time" id="s_time" value="22:00" style="flex:0 0 120px">
+    <select id="s_kind"></select>
+    <select id="s_name" style="flex:1 1 100%"></select>
+    <input type="number" id="s_vol" step="0.5" max="0" min="-100" value="-20" style="flex:1 1 100%" hidden>
+    <div class="days" id="s_days"></div>
+    <div class="opt" style="flex:1 1 100%;margin:0"><label id="l_wp"></label><select id="s_wp"></select></div>
+    <button id="s_add" style="flex:1 1 auto;padding:12px"></button>
+    <button id="s_cancel" style="flex:0 0 auto;padding:12px" hidden></button>
+  </div>
+  <div class="hint" id="l_shint"></div>
+</details>
+
+<details class="fold" id="powerbox" hidden>
+  <summary><b id="l_power"></b></summary>
+  <div class="btnrow"><button id="p_sleep"></button><button id="p_restart"></button><button id="p_off" class="danger"></button></div>
+  <div class="btnrow"><button id="hqpstop"></button></div>
+  <div class="opt"><label id="l_ready"></label><select id="r_mode"></select></div>
+  <div class="opt"><label id="l_rprof"></label><select id="r_prof"></select></div>
+  <div class="hint" id="l_phint"></div>
+</details>
+
+<div id="toast"></div>
+<div class="dlg" id="dlg" hidden><div class="dlgbox"><div id="dlg_msg"></div><input id="dlg_in" hidden>
+  <div class="dlgbtns"><button id="dlg_no"></button><button id="dlg_yes" class="go"></button></div></div></div>
+
+<script>
+const ZH = (new URLSearchParams(location.search).get("lang") || navigator.language || "").toLowerCase().startsWith("zh");   // ?lang=en / ?lang=zh overrides
+const T = ZH ? {
+  title:"HQPlayer 遥控", cur:"当前配置", unknown:"（未识别，切换一次后显示）", idle:"未在播放", vol:"音量",
+  playing:"播放中", paused:"已暂停", stopped:"已停止", other:"其他",
+  confirm:"切换会重启 HQPlayer、中断当前播放。继续切换到：\n", switching:"正在切换，HQPlayer 重启中（约 10–20 秒）…",
+  done:"已切换：", pin:"请输入 PIN 码", offline:"连不上电脑（电脑关机，或手机不在同一个 WiFi）",
+  hqp_down:"电脑在线，但 HQPlayer 没有运行", none:"HQPlayer 里还没有保存的配置",
+  dsp:"播放设置", f1:"1x 滤波器", fn:"Nx 滤波器", mod:"调制器", dither:"噪声整形", rate:"输出采样率", auto:"自动",
+  modes:{ "[source]":"跟随音源", "PCM":"PCM", "SDM (DSD)":"SDM" }, saved:"已修改",
+  hint:"这里改的是 HQPlayer 当前设置，立即生效，不会改动已保存的配置；再点一次配置按钮就能恢复。播放中修改，声音会短暂中断。",
+  online:"在线", offlineB:"离线", bridgeOff:"这个网桥现在离线，切过去可能没有声音。仍然切换？",
+  matrixDone:"已切换卷积：", input:"输入", output:"输出", clips:"⚠ 削波 {n} 次（音量或卷积增益偏高）",
+  scenes:"场景", addScene:"＋ 保存当前为场景", sceneName:"场景名称（例如：夜间耳机）", manage:"管理", doneManage:"完成",
+  sceneDel:"删除场景「{n}」？", sceneApplied:"已应用场景：", sceneSaved:"已保存场景：",
+  sched:"定时任务", kinds:{ profile:"切换配置", scene:"应用场景", matrix:"切换卷积", volume:"设定音量", stop:"停止播放", hqp_start:"启动 HQPlayer", hqp_stop:"关闭 HQPlayer", sleep:"电脑睡眠", shutdown:"电脑关机" },
+  wp:"正在播放时", wps:{ run:"照常执行", skip:"跳过这次", wait:"等播放停止后再执行" },
+  add:"添加定时", saveEdit:"保存修改", cancelEdit:"取消", edit:"修改", del:"删除", schedNone:"还没有定时任务", newSched:"按时间执行",
+  timer:"倒计时（睡眠定时）", timerGo:"开始", minutes:"{n} 分钟", tacts:{ stop:"停止播放", sleep:"电脑睡眠", shutdown:"电脑关机" }, timerOk:"倒计时已开始",
+  days:["一","二","三","四","五","六","日"], everyday:"每天", workdays:"工作日", weekend:"周末", wk:"周", next:"下次：", today:"今天", tomorrow:"明天",
+  shint:"按电脑的时间执行。电脑睡眠或关机时不会执行；“等播放停止后再执行”最多等 6 小时。",
+  power:"电脑电源", sleep:"睡眠", restart:"重启", shutdown:"关机", cancelOff:"取消", ok:"确定",
+  outErr:{ bridge_missing:"⚠ 找不到网桥“{n}”：网桥没开机或断网了。网桥开机后 HQPlayer 会自己连上，不用重启。",
+           dac_off:"⚠ 网桥“{n}”上的解码器没连上：解码器没开机，或 USB 线没插好。打开解码器后 HQPlayer 会自己连上，不用重启。",
+           dac_busy:"⚠ 网桥“{n}”上的解码器正被别的程序占用（比如 Roon 或 DLNA 正在用它播放）。停掉那边的播放后，HQPlayer 会自己连上。" },
+  stuck:"HQPlayer 已经打开，但卡在报错窗口（多半是这套配置用的解码器没开机）。打开解码器后点下面的按钮：会先关掉报错，再重新启动。", restartHqp:"▶ 重新启动 HQPlayer",
+  pend:{ stop:"{n} 后停止播放", sleep:"{n} 后电脑睡眠", shutdown:"{n} 后关机", restart:"{n} 后重启" },
+  sleepFail:"⚠ 电脑好像没有进入睡眠。这台电脑是“现代待机”，用命令睡眠有时不起作用，可以按一下电脑的电源键让它睡眠。",
+  spdGo:"⏱ 实时播放速率（10 秒）", spdRun:"测量中…", spdX:"{n}× 实时", spdFill:"输出缓冲 {n}%", spdLeft:"还剩 {n} 秒",
+  spdSum:"10 秒结果：最低 {a}×，平均 {b}× 实时", spdSumF:"，缓冲最低 {c}%", spdIdle:"现在没有在播放，开始播放后再测",
+  spdSlow:"⚠ 接近或低于 1× 实时会断音，需要换更轻的滤波器或调制器", spdOk:"余量充足，不会断音",
+  tglOn:"已打开：", tglOff:"已关闭：", tglLater:"（已记住，下次加载这组配置时生效）",
+  hqpStart:"▶ 启动 HQPlayer", dacWait:"等待解码器开机…打开解码器后 HQPlayer 会自动启动", cancelWait:"取消等待", hqpStop:"关闭 HQPlayer", hqpStarting:"正在启动 HQPlayer（约 10–20 秒）…", hqpStarted:"HQPlayer 已启动",
+  hqpStopQ:"关闭 HQPlayer？正在播放的音乐会停止。", hqpStopping:"正在关闭 HQPlayer…", hqpStopped:"HQPlayer 已关闭", lastUsed:"上次使用：",
+  sleepQ:"让电脑睡眠？睡眠后这个页面会断开，可以用手机上的“HQP 遥控”App 唤醒。",
+  offQ:"15 秒后关机？会先停止播放、正常关闭 HQPlayer（保存当前设置），倒计时内可以取消。",
+  restartQ:"15 秒后重启电脑？会先停止播放、正常关闭 HQPlayer，倒计时内可以取消。",
+  phint:"关机或重启前，会先停止播放、正常关闭 HQPlayer，你在手机上切换过的卷积也会保存下来。睡眠或关机后，用手机上的“HQP 遥控”App 或下拉菜单里的“HQP 开机”按钮可以开机或唤醒电脑（网页版做不到）。开机后要自动启动 HQPlayer，电脑需要设置成自动登录 Windows。",
+  ready:"自动启动", rprof:"用哪套", rmodes:{ phone:"用 App 开机时", always:"每次开机时", off:"不自动启动" },
+  rlast:"上次用的设置", rsaved:"已保存",
+  ab:"盲听对比", abModes:{ ab:"A/B 切换", blind:"盲听" }, abKinds:{ matrix:"比较卷积", eq:"比较 EQ" }, abUsing:"正在用 {n}",
+  abHintEq:"选好两个 EQ 预设，同一段音乐里点 A、B 来回切换。A/B 切换不补偿音量（提升类预设会小声一点）；盲听会自动调音量，让两边中频一样响，结束后恢复。",
+  abHint:"选好 A 和 B，同一段音乐里点 A、B 来回切换。不用重启 HQPlayer，切换时声音会断一下。",
+  abBlindHint:"开始后，A 和 B 会被随机叫做 X 和 Y，每轮重新随机。先把 X 和 Y 都听一遍（可以来回多听），再选更喜欢的，选完马上揭晓。建议做 10 轮左右。每次点 X 或 Y 都会重新载入，声音都会断一下，不会泄露答案。",
+  abStart:"▶ 开始盲听", abStarted:"盲听开始：先听 X 和 Y", abRound:"第 {n} 轮", abTally:"{a} {x} 票 · {b} {y} 票",
+  abPrefer:"更喜欢", abHeard:"听过", abNot:"还没听",
+  abReveal:"第 {n} 轮揭晓：X 是「{x}」，Y 是「{y}」，你选了「{p}」。",
+  abEnd:"结束盲听", abEndQ:"结束盲听？", abContinue:"继续测试",
+  abResult:"{n} 轮结果：「{a}」{x} 票，「{b}」{y} 票。", abFew:"轮数太少，还看不出结论，建议做到 10 轮左右。",
+  abSure:"这么一边倒，随便选能碰巧出现的可能只有 {p}：你很可能真的听得出差别，并且更喜欢「{w}」。",
+  abUnsure:"如果其实听不出差别、随便选，也有 {p} 的可能出现这样的结果：还不能说明你分得清这两套，或者它们差别很小。",
+  abNone:"还没有选过。", abKeepQ:"改用胜出的「{n}」？", abKeep:"改用「{n}」", abRestore:"恢复测试前的", abEnded:"已结束，现在用：",
+  abSame:"A 和 B 要选不同的两套", abSumRun:"盲听中 · 第 {n} 轮", abHist:"最近的盲听", abChance:"随机出现 {p}",
+  sleepOk:"电脑 3 秒后睡眠", offOk:"电脑 15 秒后关机", restartOk:"电脑 15 秒后重启", cancelOk:"已取消",
+  eq:"音色 EQ", eqOff:"原声", eqDone:"EQ：", eqLater:"（已记住，HQPlayer 运行时生效）",
+  eqHint:"和卷积、交叉馈送一起生效，所有系统共用一个选择，切换不用重启（声音会断一下）。都是最小相位滤波，没有预振铃。提升类预设预留了余量，听起来会小声一点。",
+  eqWhy:{ base:"当前卷积不叠加 EQ：小音量和 GPT 系列本身已经调过音色，用「标准」或「标准+2k」时才能选。",
+          missing:"这套系统没有这个预设。", night:"「深夜」只给耳机用；音箱小声听请切换「小音量」卷积。",
+          vocal:"「标准+2k」已经补过 2.5 kHz，不再叠加「人声」。" },
+  eqWant:"已选「{n}」，但当前系统不适用，现在是原声。",
+  err:{ no_profile:"没有这个配置", bad_profile:"这个配置文件已损坏，没有切换", busy:"正在切换中，请稍等",
+        no_exe:"找不到 HQPlayer 程序，请在 config.json 里填写 hqplayer_exe", cannot_close:"HQPlayer 关不掉，没有切换",
+        no_dac:"解码器没开机。请打开解码器，开好后 HQPlayer 会自动启动（最多等 15 分钟）", engine_failed:"HQPlayer 的音频输出启动失败", slow_start:"HQPlayer 1 分钟内没有准备好。最常见的原因是这个配置用的解码器没开机：先打开解码器，再点“关闭 HQPlayer”和“启动 HQPlayer”", pin:"PIN 码不对", server:"出错了", refused:"HQPlayer 拒绝了这个设置",
+        no_matrix:"当前配置里没有这个卷积，改为切换配置", no_scene:"没有这个场景", power_off:"电源控制已关闭", bad_request:"参数不对",
+        listen_both:"先把 X 和 Y 都听一遍再选", no_blind:"盲听已经结束了" }
+} : {
+  title:"HQPlayer Remote", cur:"Current profile", unknown:"(unknown until you switch once)", idle:"Not playing", vol:"Volume",
+  playing:"Playing", paused:"Paused", stopped:"Stopped", other:"Other",
+  confirm:"Switching restarts HQPlayer and stops playback. Switch to:\n", switching:"Switching — HQPlayer is restarting (10–20 s)…",
+  done:"Switched: ", pin:"Enter PIN", offline:"Can't reach the PC (is it on, and is the phone on the same Wi-Fi?)",
+  hqp_down:"PC is online but HQPlayer is not running", none:"No saved profiles in HQPlayer yet",
+  dsp:"Playback settings", f1:"1x filter", fn:"Nx filter", mod:"Modulator", dither:"Dither / NS", rate:"Output rate", auto:"Auto",
+  modes:{ "[source]":"Source", "PCM":"PCM", "SDM (DSD)":"SDM" }, saved:"Changed",
+  hint:"These change HQPlayer's live settings right away; saved profiles are not touched. Tap a profile to go back. Changing while playing briefly interrupts the sound.",
+  online:"online", offlineB:"offline", bridgeOff:"This bridge is offline right now, so there may be no sound. Switch anyway?",
+  matrixDone:"Convolution: ", input:"In", output:"Out", clips:"⚠ {n} clips (volume or convolution gain too high)",
+  scenes:"Scenes", addScene:"+ Save current as scene", sceneName:"Scene name (e.g. Night headphones)", manage:"Edit", doneManage:"Done",
+  sceneDel:"Delete scene \"{n}\"?", sceneApplied:"Scene applied: ", sceneSaved:"Scene saved: ",
+  sched:"Timers", kinds:{ profile:"Load profile", scene:"Apply scene", matrix:"Switch convolution", volume:"Set volume", stop:"Stop playback", hqp_start:"Start HQPlayer", hqp_stop:"Close HQPlayer", sleep:"PC sleep", shutdown:"PC shut down" },
+  wp:"While playing", wps:{ run:"Run anyway", skip:"Skip this time", wait:"Wait until playback stops" },
+  add:"Add", saveEdit:"Save changes", cancelEdit:"Cancel", edit:"Edit", del:"Delete", schedNone:"No timers yet", newSched:"At a set time",
+  timer:"Countdown (sleep timer)", timerGo:"Start", minutes:"{n} min", tacts:{ stop:"Stop playback", sleep:"PC sleep", shutdown:"PC shut down" }, timerOk:"Countdown started",
+  days:["Mo","Tu","We","Th","Fr","Sa","Su"], everyday:"Every day", workdays:"Weekdays", weekend:"Weekend", wk:"", next:"Next: ", today:"today", tomorrow:"tomorrow",
+  shint:"Uses the PC's clock. Nothing runs while the PC sleeps or is off; \"wait until playback stops\" waits up to 6 hours.",
+  power:"PC power", sleep:"Sleep", restart:"Restart", shutdown:"Shut down", cancelOff:"Cancel", ok:"OK",
+  outErr:{ bridge_missing:"⚠ Bridge \"{n}\" not found: it is off or off the network. HQPlayer connects by itself once it is back; no restart needed.",
+           dac_off:"⚠ The DAC on bridge \"{n}\" is not connected: it is off or its USB cable is loose. HQPlayer connects by itself once it is on; no restart needed.",
+           dac_busy:"⚠ The DAC on bridge \"{n}\" is in use by another program (e.g. Roon or DLNA playing on it). Stop that and HQPlayer connects by itself." },
+  stuck:"HQPlayer is open but stuck on an error (most often the DAC this profile uses is off). Switch the DAC on, then tap the button below: it closes the error and starts HQPlayer again.", restartHqp:"▶ Restart HQPlayer",
+  pend:{ stop:"Stop playback in {n}", sleep:"PC sleeps in {n}", shutdown:"Shut down in {n}", restart:"Restart in {n}" },
+  sleepFail:"⚠ The PC does not seem to have gone to sleep. On \"Modern Standby\" PCs the sleep command sometimes does nothing; press the PC's power button instead.",
+  spdGo:"⏱ Live processing speed (10 s)", spdRun:"Measuring…", spdX:"{n}× realtime", spdFill:"Output buffer {n}%", spdLeft:"{n} s left",
+  spdSum:"10 s result: min {a}×, average {b}× realtime", spdSumF:", buffer min {c}%", spdIdle:"Nothing is playing; start playback first",
+  spdSlow:"⚠ At or below 1× realtime the sound drops out: use a lighter filter or modulator", spdOk:"Plenty of headroom, no dropouts",
+  tglOn:"On: ", tglOff:"Off: ", tglLater:" (saved; applies when you load this group)",
+  hqpStart:"▶ Start HQPlayer", dacWait:"Waiting for the DAC… switch it on and HQPlayer starts by itself", cancelWait:"Stop waiting", hqpStop:"Close HQPlayer", hqpStarting:"Starting HQPlayer (about 10–20 s)…", hqpStarted:"HQPlayer started",
+  hqpStopQ:"Close HQPlayer? Playback will stop.", hqpStopping:"Closing HQPlayer…", hqpStopped:"HQPlayer closed", lastUsed:"Last used: ",
+  sleepQ:"Put the PC to sleep? This page disconnects; the HQP Remote app can wake the PC.",
+  offQ:"Shut down in 15 s? Playback stops and HQPlayer closes normally first (saving its settings). You can still cancel.",
+  restartQ:"Restart the PC in 15 s? Playback stops and HQPlayer closes normally first. You can still cancel.",
+  phint:"Before a shutdown or restart, playback stops and HQPlayer closes normally, so a convolution you switched from the phone is saved. The HQP Remote Android app, or its \"HQP power on\" quick-settings tile, can power on or wake the PC (this web page cannot). To start HQPlayer by itself after power-on, Windows must sign in automatically.",
+  ready:"Auto-start", rprof:"Profile", rmodes:{ phone:"When the app powers on", always:"After every boot", off:"Never" },
+  rlast:"Last used settings", rsaved:"Saved",
+  ab:"Compare / blind test", abModes:{ ab:"A/B", blind:"Blind" }, abKinds:{ matrix:"Convolutions", eq:"EQ presets" }, abUsing:"Using {n}",
+  abHintEq:"Pick two EQ presets and tap A and B during the same music. A/B does not match levels (boosting presets are a little quieter); the blind test sets the volume so both are equally loud in the mids, and puts it back afterwards.",
+  abHint:"Pick A and B, then tap A and B back and forth during the same music. No HQPlayer restart; the sound drops out briefly on each switch.",
+  abBlindHint:"A and B get random names X and Y, new for every round. Listen to both X and Y (as often as you like), pick the one you prefer, and see what it was. About 10 rounds is a good test. Every tap on X or Y reloads it, so the dropout gives nothing away.",
+  abStart:"▶ Start blind test", abStarted:"Blind test started: listen to X and Y", abRound:"Round {n}", abTally:"{a} {x} · {b} {y}",
+  abPrefer:"Prefer", abHeard:"heard", abNot:"not yet",
+  abReveal:"Round {n}: X was \"{x}\", Y was \"{y}\"; you picked \"{p}\".",
+  abEnd:"End blind test", abEndQ:"End the blind test?", abContinue:"Keep going",
+  abResult:"{n} rounds: \"{a}\" {x}, \"{b}\" {y}.", abFew:"Too few rounds to tell; aim for about 10.",
+  abSure:"Guessing would give a split this one-sided only {p} of the time: you most likely hear a difference and prefer \"{w}\".",
+  abUnsure:"Pure guessing gives a result like this {p} of the time: this doesn't show that you can tell them apart, or they differ very little.",
+  abNone:"No picks yet.", abKeepQ:"Switch to the winner, \"{n}\"?", abKeep:"Use \"{n}\"", abRestore:"Restore previous", abEnded:"Ended; now using: ",
+  abSame:"Pick two different ones for A and B", abSumRun:"Blind test · round {n}", abHist:"Recent blind tests", abChance:"chance {p}",
+  sleepOk:"PC sleeps in 3 s", offOk:"PC shuts down in 15 s", restartOk:"PC restarts in 15 s", cancelOk:"Cancelled",
+  eq:"Tone EQ", eqOff:"Off", eqDone:"EQ: ", eqLater:" (saved; applies while HQPlayer runs)",
+  eqHint:"Works together with convolution and cross-feed; one choice for all systems, switched without a restart (the sound drops out briefly). All filters are minimum phase (no pre-ringing). Boosting presets leave headroom, so they sound a little quieter.",
+  eqWhy:{ base:"This convolution takes no EQ (the low-volume and GPT ones are already voiced); choose Std or Std+2k to use it.",
+          missing:"This system has no such preset.", night:"\"Night\" is for headphones; for quiet speaker listening use the low-volume convolution.",
+          vocal:"Std+2k already fills 2.5 kHz, so \"Vocal\" is not added on top." },
+  eqWant:"\"{n}\" is chosen but doesn't apply here, so EQ is off.",
+  err:{ no_profile:"No such profile", bad_profile:"Profile file is damaged; not switched", busy:"Already switching, please wait",
+        no_exe:"HQPlayer not found; set hqplayer_exe in config.json", cannot_close:"Could not close HQPlayer; not switched",
+        no_dac:"The DAC is switched off. Turn it on and HQPlayer will start by itself (waits up to 15 minutes)", engine_failed:"HQPlayer could not start its audio output", slow_start:"HQPlayer was not ready within 1 minute. Most often the DAC this profile uses is switched off: turn it on, then Close and Start HQPlayer again", pin:"Wrong PIN", server:"Error", refused:"HQPlayer refused this setting",
+        no_matrix:"This profile doesn't have that convolution; loading the profile instead", no_scene:"No such scene", power_off:"Power control is disabled", bad_request:"Bad request",
+        listen_both:"Listen to both X and Y first", no_blind:"The blind test has already ended" }
+};
+const $ = id => document.getElementById(id);
+const fmt = (s, n) => s.replace("{n}", n);
+const set = (id, txt) => { $(id).textContent = txt; };
+$("title").innerHTML = 'HQPlayer<span class="sub">Maestro Console</span>'; document.title = T.title; set("l_cur", T.cur);
+set("l_dsp", T.dsp); set("l_f1", T.f1); set("l_fn", T.fn); set("l_rate", T.rate); set("l_hint", T.hint);
+set("l_sched", T.sched); set("s_add", T.add); set("s_cancel", T.cancelEdit); set("l_shint", T.shint);
+set("l_timer", T.timer); set("t_go", T.timerGo); set("l_newsched", T.newSched); set("l_wp", T.wp);
+set("pend_x", T.cancelOff); set("spd_go", T.spdGo); set("sleepwarn", T.sleepFail);
+set("l_power", T.power); set("p_sleep", T.sleep); set("p_restart", T.restart); set("p_off", T.shutdown); set("l_phint", T.phint);
+set("hqpstart", T.hqpStart); set("hqpstop", T.hqpStop);
+set("l_eq", T.eq); set("eq_hint", T.eqHint);
+if (localStorage.getItem("eqOpen") !== "0") $("eqbox").open = true;
+$("eqbox").addEventListener("toggle", () => localStorage.setItem("eqOpen", $("eqbox").open ? "1" : "0"));
+set("l_ready", T.ready); set("l_rprof", T.rprof); set("l_ab", T.ab); set("ab_start", T.abStart); set("ab_end", T.abEnd);
+for (const b of $("ab_mode").children) b.textContent = T.abModes[b.dataset.m];
+for (const b of $("ab_kind").children) b.textContent = T.abKinds[b.dataset.k];
+
+let data = null, busy = false, pin = localStorage.getItem("pin") || "", opts = null, extras = { scenes: [], schedules: [] }, manage = false;
+const variantSel = JSON.parse(localStorage.getItem("variants") || "{}"), manualView = {};
+
+function toast(msg, err, keep) {
+  const t = $("toast"); t.textContent = msg; t.className = "show" + (err ? " err" : "");
+  clearTimeout(toast.h); if (!keep) toast.h = setTimeout(() => t.className = "", 2800);
+}
+// In-page confirm / input dialog. The browser's own confirm() and prompt() are silently
+// cancelled inside the Android app's WebView, so the page never uses them.
+function ask(msg, o = {}) {
+  return new Promise(res => {
+    set("dlg_msg", msg);
+    const inp = $("dlg_in"); inp.hidden = !o.input; inp.value = ""; inp.type = o.password ? "password" : "text";
+    set("dlg_yes", o.ok || T.ok); set("dlg_no", o.no || T.cancelOff);
+    $("dlg_yes").className = "go" + (o.danger ? " red" : "");
+    $("dlg").hidden = false; if (o.input) setTimeout(() => inp.focus(), 50);
+    const done = v => { $("dlg").hidden = true; $("dlg_yes").onclick = $("dlg_no").onclick = inp.onkeydown = null; res(v); };
+    $("dlg_yes").onclick = () => done(o.input ? inp.value : true);
+    $("dlg_no").onclick = () => done(o.input ? null : false);
+    inp.onkeydown = e => { if (e.key === "Enter") done(inp.value); };
+  });
+}
+async function api(url, body) {
+  const opt = { cache:"no-store", headers:{ "X-PIN": pin } };
+  if (body) { opt.method = "POST"; opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+  const r = await fetch(url, opt);
+  if (r.status === 401) {
+    const p = await ask(T.pin, { input: true, password: true }); if (p === null) throw new Error("pin");
+    pin = p; localStorage.setItem("pin", p); return api(url, body);
+  }
+  return r.json();
+}
+async function act(fn, waitMsg) {          // run one action with the page locked
+  if (busy) return;
+  busy = true; document.body.classList.add("busy");
+  if (waitMsg) toast(waitMsg, false, true);
+  try { await fn(); } catch (e) { toast(T.offline, true); }
+  busy = false; document.body.classList.remove("busy");
+  await refresh(); loadOpts();
+}
+const errText = r => T.err[r.error] || r.detail || r.error;
+
+// ---------- profiles
+function parse(rest, variants) {
+  let v = "";
+  for (const x of variants || []) if (rest.endsWith("-" + x)) { v = x; rest = rest.slice(0, -x.length - 1); break; }
+  const stars = (rest.match(/[★☆]+/) || [""])[0];
+  return { label: rest.replace(/[★☆]+/, "").replace(/-$/, "") || rest, stars, variant: v };
+}
+function rank(label) {
+  const m = label.match(/(SDM|DSD|PCM)\s*(\d+)/i);
+  if (!m) return [2, 0, label];
+  return [/pcm/i.test(m[1]) ? 1 : 0, -parseInt(m[2]), label];
+}
+function cmp(a, b) { const x = rank(a.label), y = rank(b.label); return x[0]-y[0] || x[1]-y[1] || x[2].localeCompare(y[2]); }
+function commonPrefix(items) {
+  let p = items[0];
+  for (const s of items) while (!s.startsWith(p)) p = p.slice(0, -1);
+  const cut = Math.max(p.lastIndexOf("-"), p.lastIndexOf("_"), p.lastIndexOf(" "));
+  return cut >= 0 ? p.slice(0, cut + 1) : "";
+}
+function buildGroups(names, conf) {
+  const out = [], used = new Set();
+  for (const g of conf || []) {
+    const items = names.filter(n => n.startsWith(g.prefix) && !used.has(n));
+    items.forEach(n => used.add(n));
+    if (items.length) out.push({ ...g, title: g.title || g.prefix, variants: g.variants || [], variant_labels: g.variant_labels || {},
+                                 variant_matrix: g.variant_matrix || {}, items });
+  }
+  const auto = {};
+  for (const n of names) if (!used.has(n)) {
+    const m = n.match(/^([^-_ ]+)[-_ ](.+)$/);
+    const key = m ? m[1] : "";
+    (auto[key] = auto[key] || []).push(n);
+  }
+  for (const [key, items] of Object.entries(auto)) {
+    const single = !key || items.length < 2;
+    out.push({ title: single && !key ? T.other : (commonPrefix(items).replace(/[-_ ]$/, "") || key),
+               prefix: single ? "" : commonPrefix(items), variants: [], variant_labels: {}, variant_matrix: {}, items, raw: single });
+  }
+  const big = out.filter(g => !g.raw), small = out.filter(g => g.raw);
+  if (small.length) big.push({ title: T.other, prefix: "", variants: [], variant_labels: {}, variant_matrix: {}, items: small.flatMap(g => g.items) });
+  return big;
+}
+
+function renderStatus() {
+  set("cur", data.active || T.unknown);
+  set("out", data.output.kind === "idle" ? T.idle : T.output + " " + data.output.text);
+  set("st", T[data.state] || data.state); $("st").className = "badge" + (data.state === "playing" ? " play" : "");
+  set("hqpver", data.hqplayer || "");
+  // now playing
+  const n = data.now || {}, title = n.song || n.title;
+  $("track").hidden = !(title || n.artist) || data.state === "stopped";
+  set("song", title || ""); set("artist", [n.artist, n.album].filter(Boolean).join(" · "));
+  set("fmt", [n.input ? T.input + " " + n.input : "", n.filter, n.shaper].filter(Boolean).join(" · "));
+  $("clips").hidden = !n.clips; set("clips", fmt(T.clips, n.clips));
+  $("pos").style.width = n.length ? Math.min(100, 100 * n.position / n.length) + "%" : "0";
+  // volume
+  const sl = $("vslider");
+  sl.min = data.vol_min; sl.max = data.vol_max;
+  if (document.activeElement !== sl && !sl.dragging) sl.value = data.volume;
+  set("vol", data.volume.toFixed(1) + " dB");
+  $("mute").className = data.muted ? "on" : "";
+  $("powerbox").hidden = !data.power;
+}
+
+function groupSteps(g) {
+  if (g.matrix_steps && Array.isArray(g.matrix_steps.steps)) return g.matrix_steps.steps.filter(s => s && s.matrix);
+  const t = g.matrix_toggle;
+  return t && t.off && t.on ? [{ label: ZH ? "关" : "Off", matrix: t.off }, { label: ZH ? "开" : "On", matrix: t.on }] : [];
+}
+function renderGroups() {
+  const box = $("groups"); box.innerHTML = "";
+  if (!data.profiles.length) { box.innerHTML = `<div class="empty"></div>`; box.firstChild.textContent = T.none; return; }
+  for (const g of buildGroups(data.profiles, data.groups)) {
+    const h = document.createElement("h2"); h.textContent = g.title;
+    const up = g.naa ? data.bridges[g.naa] : undefined;
+    if (g.naa) {
+      const d = document.createElement("span"); d.className = "dot" + (up === true ? " up" : up === false ? " down" : "");
+      const e = document.createElement("em"); e.textContent = up === true ? T.online : up === false ? T.offlineB : "";
+      e.style.color = up === false ? "var(--err)" : "var(--dim)";
+      h.append(d, e);
+    }
+    box.appendChild(h);
+    const steps = groupSteps(g);
+    if (steps.length) {               // e.g. cross-feed strength: switched live, remembered per group
+      const lbl = (g.matrix_steps || g.matrix_toggle || {}).label || "", names = steps.map(s => s.matrix);
+      const mine = g.items.includes(data.active) && data.matrix.list.includes(names[1]);
+      let idx = names.indexOf(mine && data.matrix.current ? data.matrix.current : (data.toggles || {})[g.prefix]);
+      if (idx < 0) idx = 0;
+      const st = document.createElement("div"); st.className = "stepper";
+      st.innerHTML = "<div class=\"top\"><span></span><b></b></div><input type=\"range\"><div class=\"ticks\"></div>";
+      const [lab, val] = st.querySelectorAll(".top > *"), rg = st.querySelector("input");
+      lab.textContent = lbl; val.textContent = steps[idx].label;
+      rg.min = 0; rg.max = steps.length - 1; rg.step = 1; rg.value = idx;
+      for (const s of steps) { const tk = document.createElement("span"); tk.textContent = s.label; st.querySelector(".ticks").appendChild(tk); }
+      rg.oninput = () => { val.textContent = steps[rg.value].label; };
+      rg.onchange = () => act(async () => {
+        const s = steps[rg.value], r = await api("/api/toggle", { prefix: g.prefix, matrix: s.matrix });
+        r.ok ? toast(lbl + (ZH ? "：" : ": ") + s.label + (r.applied ? "" : T.tglLater)) : toast(errText(r), true);
+      });
+      box.appendChild(st);
+    }
+    const parsed = g.items.map(n => ({ n, ...parse(n.slice(g.prefix.length).replace(/^[-_ ]/, ""), g.variants) }));
+    const act0 = parsed.find(x => x.n === data.active);
+    let sel = variantSel[g.title];
+    if (act0 && act0.variant && !manualView[g.title]) sel = act0.variant;   // follow what is really in use
+    if (g.variants.length && !g.variants.includes(sel)) sel = g.variants[0];
+    if (g.variants.length && g.variant_title) {
+      const vt = document.createElement("div"); vt.className = "dimt"; vt.style.margin = "0 2px 6px"; vt.textContent = g.variant_title;
+      box.appendChild(vt);
+    }
+    if (g.variants.length) {
+      const seg = document.createElement("div"); seg.className = "seg";
+      for (const v of g.variants) {
+        const b = document.createElement("button"); b.textContent = g.variant_labels[v] || v;
+        if (v === sel) b.className = "on";
+        b.onclick = () => pickVariant(g, v, act0);
+        seg.appendChild(b);
+      }
+      box.appendChild(seg);
+      const note = (g.variant_notes || {})[sel];
+      if (note) { const vn = document.createElement("div"); vn.className = "hint"; vn.style.margin = "-4px 2px 10px"; vn.textContent = (g.variant_labels[sel] || sel) + (ZH ? "：" : ": ") + note; box.appendChild(vn); }
+    }
+    const grid = document.createElement("div"); grid.className = "grid";
+    const withV = parsed.filter(x => x.variant === sel).sort(cmp), noV = parsed.filter(x => !x.variant).sort(cmp);
+    for (const x of (g.variants.length ? withV.concat(noV) : noV)) {
+      const b = document.createElement("button");
+      b.className = "p" + (x.n === data.active ? " active" : "") + (g.variants.length && !x.variant ? " wide" : "") + (up === false ? " off" : "");
+      b.innerHTML = "<b></b><i></i>";
+      b.querySelector("b").textContent = x.label; b.querySelector("i").textContent = x.stars;
+      b.title = x.n;
+      b.onclick = async () => { if (up === false && !(await ask(T.bridgeOff))) return; load(x.n); };
+      grid.appendChild(b);
+    }
+    box.appendChild(grid);
+  }
+}
+
+// Variant toggle: if the profile in use has that convolution, switch it live (no restart).
+async function pickVariant(g, v, act0) {
+  variantSel[g.title] = v; localStorage.setItem("variants", JSON.stringify(variantSel));
+  const m = g.variant_matrix[v];
+  if (act0 && m && data.matrix.list.includes(m) && data.matrix.current !== m) {
+    manualView[g.title] = false;
+    await act(async () => {
+      const r = await api("/api/matrix", { name: m });
+      r.ok ? toast(T.matrixDone + (g.variant_labels[v] || v)) : toast(errText(r), true);
+    });
+  } else { manualView[g.title] = true; renderGroups(); }
+}
+
+async function refresh() {
+  try {
+    const r = await api("/api/status");
+    if (!r.ok) {
+      $("hqpctl").hidden = !(r.error === "hqp_down" && r.can_start) || !!r.starting; $("hqpstop").hidden = true;
+      if (r.error !== "hqp_down") { set("cur", errText(r)); return; }
+      // HQPlayer is closed: offer to start it, keep the profile buttons (a tap starts HQPlayer
+      // with that profile) and the PC power controls.
+      set("cur", r.dac_wait ? T.dacWait : r.starting ? T.hqpStarting : r.stuck ? T.stuck : T.hqp_down); set("out", r.active ? T.lastUsed + r.active : "—");
+      set("hqpstart", r.dac_wait ? T.cancelWait : r.stuck ? T.restartHqp : T.hqpStart); $("outwarn").hidden = true; $("hqpstart").dataset.wait = r.dac_wait ? "1" : "";
+      clearTimeout(refresh.w); if (r.dac_wait || r.starting) refresh.w = setTimeout(refresh, 2500); set("st", T.stopped); $("st").className = "badge";
+      $("track").hidden = true; $("powerbox").hidden = !r.power; $("spd").hidden = true;
+      renderPending(r.pending, r.sleep_failed);
+      data = { profiles: r.profiles || [], groups: r.groups, bridges: r.bridges || {}, active: "", state: "stopped",
+               matrix: { list: [], current: "" }, toggles: r.toggles || {}, down: true, eq: r.eq, eq_switch: r.eq_switch };
+      enEQ(r.eq); renderGroups(); renderAB(); renderEQ(); return;
+    }
+    $("hqpctl").hidden = true; $("hqpstop").hidden = false; $("spd").hidden = false;
+    const oe = r.output_error; $("outwarn").hidden = !oe;
+    if (oe) set("outwarn", fmt((T.outErr[oe.state] || oe.state), oe.name || "?"));
+    renderPending(r.pending, r.sleep_failed);
+    enEQ(r.eq); data = r; renderStatus(); renderGroups(); renderAB(); renderEQ();
+  } catch (e) { if (e.message !== "pin") set("cur", T.offline); }
+}
+
+// ---------- tone EQ: one choice for all systems, added to whichever convolution is in use
+function enEQ(e) {           // English names for presets on phones not set to Chinese
+  if (ZH || !e) return;
+  for (const p of e.presets || []) { if (p.label_en) p.label = p.label_en; if (p.hint_en) p.hint = p.hint_en; }
+}
+function eqLabel(p) { return p ? p.label + (p.hint ? " · " + p.hint : "") : ""; }
+function eqWhy(p) {
+  if (!p || p.ok) return "";
+  if (p.why === "base") return T.eqWhy.base;
+  return T.eqWhy[p.id] || T.eqWhy.missing;
+}
+function renderEQ() {
+  const e = data && data.eq, box = $("eqbox");
+  box.hidden = !(data && data.eq_switch && e && e.presets && e.presets.length);
+  if (box.hidden) return;
+  const grid = $("eqgrid"); grid.innerHTML = "";
+  const want = e.presets.find(p => p.id === e.wanted), now = e.presets.find(p => p.id === e.current);
+  for (const p of e.presets) {
+    const b = document.createElement("button");
+    const applied = !e.down && p.id === e.current, wanted = p.id === e.wanted;
+    b.className = "eqb" + (applied || (e.down && wanted) ? " on" : wanted ? " want" : "") + (p.ok ? "" : " na");
+    b.innerHTML = "<b></b><small></small>";
+    b.querySelector("b").textContent = p.id ? p.label : T.eqOff;
+    b.querySelector("small").textContent = p.hint || "";
+    b.title = eqLabel(p);
+    b.onclick = () => {
+      if (!p.ok) { toast(eqWhy(p), true); return; }
+      if (wanted && (applied || e.down)) return;
+      act(async () => {
+        const r = await api("/api/eq", { id: p.id });
+        r.ok ? toast(T.eqDone + (p.id ? eqLabel(p) : T.eqOff) + (r.applied || !p.id ? "" : T.eqLater)) : toast(errText(r), true);
+      });
+    };
+    grid.appendChild(b);
+  }
+  const off = !e.down && want && want.id && e.current !== want.id;
+  $("eq_note").hidden = !off;
+  if (off) set("eq_note", fmt(T.eqWant, want.label) + " " + eqWhy(want));
+  set("eq_sum", e.down ? (want && want.id ? want.label : T.eqOff) : (now && now.id ? now.label : T.eqOff));
+}
+
+async function load(name) {
+  if (busy || (data && name === data.active)) return;
+  if (data && data.state === "playing" && !(await ask(T.confirm + name))) return;
+  act(async () => {
+    const r = await api("/api/load", { name });
+    r.ok ? toast(T.done + name) : toast(errText(r), true);
+  }, T.switching);
+}
+
+// ---------- volume
+const sl = $("vslider");
+sl.addEventListener("input", () => { sl.dragging = true; set("vol", Number(sl.value).toFixed(1) + " dB"); });
+sl.addEventListener("change", async () => {
+  sl.dragging = false;
+  try { await api("/api/volume", { value: Number(sl.value) }); } catch (e) {}
+  refresh();
+});
+$("mute").onclick = async () => { try { await api("/api/volume", { mute: !(data && data.muted) }); } catch (e) {} refresh(); };
+
+// ---------- live playback settings
+function rateText(r, sdm) {
+  if (!r) return T.auto;
+  return sdm && r >= 2822400 ? "DSD" + Math.round(r / 44100) + "  (" + (r / 1e6).toFixed(r % 1e6 ? 3 : 0) + " MHz)" : (r / 1000) + " kHz";
+}
+function fill(sel, items, cur, label) {
+  sel.innerHTML = "";
+  for (const it of items) {
+    const o = document.createElement("option"); o.value = it.i; o.textContent = label(it);
+    if (it.i === cur) o.selected = true;
+    sel.appendChild(o);
+  }
+}
+function renderOpts() {
+  if (!opts) return;
+  const c = opts.cur, seg = $("modes"); seg.innerHTML = "";
+  for (const m of opts.modes) {
+    const b = document.createElement("button"); b.textContent = T.modes[m.name] || m.name;
+    if (m.i === c.mode) b.className = "on";
+    b.onclick = () => setOpt("mode", m.i);
+    seg.appendChild(b);
+  }
+  set("l_sh", opts.sdm ? T.mod : T.dither);
+  fill($("f1"), opts.filters, c.filter1x, f => f.name);
+  fill($("fn"), opts.filters, c.filterNx, f => f.name);
+  fill($("sh"), opts.shapers, c.shaper, s => s.name);
+  fill($("rate"), opts.rates, c.rate, r => rateText(r.rate, opts.sdm));
+  const mode = opts.modes.find(m => m.i === c.mode), sh = opts.shapers.find(s => s.i === c.shaper), r = opts.rates.find(x => x.i === c.rate);
+  set("dsp_sum", [mode ? (T.modes[mode.name] || mode.name) : "", r ? rateText(r.rate, opts.sdm) : "", sh ? sh.name : ""].filter(Boolean).join(" · "));
+}
+async function loadOpts() {
+  try { const r = await api("/api/options"); if (r.ok) { opts = r; renderOpts(); } } catch (e) {}
+}
+function setOpt(what, index) {
+  act(async () => {
+    const r = await api("/api/set", { what, index: Number(index) });
+    r.ok ? toast(T.saved) : toast(errText(r), true);
+  });
+}
+$("f1").onchange = e => setOpt("filter1x", e.target.value);
+$("fn").onchange = e => setOpt("filterNx", e.target.value);
+$("sh").onchange = e => setOpt("shaper", e.target.value);
+$("rate").onchange = e => setOpt("rate", e.target.value);
+$("dsp").addEventListener("toggle", () => { if ($("dsp").open) loadOpts(); });
+
+// ---------- scenes
+function renderScenes() {
+  const box = $("scenes"); box.innerHTML = "";
+  for (const s of extras.scenes) {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = s.name;
+    b.title = [s.profile, s.mode, s.filterNx, s.shaper].filter(Boolean).join(" · ");
+    if (manage) { const x = document.createElement("span"); x.className = "x"; x.textContent = "✕"; b.appendChild(x); }
+    b.onclick = () => manage ? delScene(s.name) : applyScene(s);
+    box.appendChild(b);
+  }
+  const add = document.createElement("button"); add.className = "chip add"; add.textContent = T.addScene; add.onclick = saveScene;
+  box.appendChild(add);
+  if (extras.scenes.length) {
+    const m = document.createElement("button"); m.className = "chip add"; m.textContent = manage ? T.doneManage : T.manage;
+    m.onclick = () => { manage = !manage; renderScenes(); };
+    box.appendChild(m);
+  }
+}
+async function applyScene(s) {
+  const restart = s.profile && data && s.profile !== data.active;
+  if (restart && data.state === "playing" && !(await ask(T.confirm + s.profile))) return;
+  act(async () => {
+    const r = await api("/api/scenes/apply", { name: s.name });
+    r.ok ? toast(T.sceneApplied + s.name) : toast(errText(r), true);
+  }, restart ? T.switching : null);
+}
+async function saveScene() {
+  const n = await ask(T.sceneName, { input: true }); if (!n || !n.trim()) return;
+  act(async () => {
+    const r = await api("/api/scenes/save", { name: n.trim() });
+    if (r.ok) { extras.scenes = r.scenes; renderScenes(); renderSchedForm(); toast(T.sceneSaved + n.trim()); } else toast(errText(r), true);
+  });
+}
+async function delScene(n) {
+  if (!(await ask(fmt(T.sceneDel, n), { danger: true, ok: T.del }))) return;
+  const r = await api("/api/scenes/delete", { name: n });
+  if (r.ok) { extras.scenes = r.scenes; if (!r.scenes.length) manage = false; renderScenes(); renderSchedForm(); }
+}
+
+// ---------- schedules
+const NEEDS_NAME = ["profile", "scene", "matrix"];
+const WP_DEFAULT = { profile:"skip", scene:"skip", matrix:"run", volume:"run", stop:"run", hqp_start:"skip", hqp_stop:"skip", sleep:"wait", shutdown:"wait" };
+const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+let editIdx = -1, sDays = ALL_DAYS.slice();
+function schedNames(kind) {
+  if (kind === "scene") return extras.scenes.map(s => s.name);
+  if (kind === "matrix") return (data && data.matrix.list) || [];
+  return (data && data.profiles) || [];
+}
+function addOpt(sel, v, txt, cur) { const o = document.createElement("option"); o.value = v; o.textContent = txt; if (v === cur) o.selected = true; sel.appendChild(o); }
+function renderDays() {
+  const box = $("s_days"); box.innerHTML = "";
+  T.days.forEach((d, i) => {
+    const b = document.createElement("button"); b.textContent = d; b.className = sDays.includes(i) ? "on" : "";
+    b.onclick = () => { const n = sDays.includes(i) ? sDays.filter(x => x !== i) : sDays.concat(i).sort(); sDays = n.length ? n : [i]; renderDays(); };
+    box.appendChild(b);
+  });
+  for (const [lab, ds] of [[T.everyday, ALL_DAYS], [T.workdays, [0, 1, 2, 3, 4]], [T.weekend, [5, 6]]]) {
+    const b = document.createElement("button"); b.textContent = lab; b.className = "pre" + (String(ds) === String(sDays) ? " on" : "");
+    b.onclick = () => { sDays = ds.slice(); renderDays(); };
+    box.appendChild(b);
+  }
+}
+function daysText(ds) {
+  const s = String(ds || ALL_DAYS);
+  if (s === String(ALL_DAYS)) return T.everyday;
+  if (s === "0,1,2,3,4") return T.workdays;
+  if (s === "5,6") return T.weekend;
+  return T.wk + ds.map(d => T.days[d]).join(ZH ? "" : " ");
+}
+function nextRun(s) {
+  const now = new Date(), hm = now.toTimeString().slice(0, 5);
+  for (let k = 0; k < 8; k++) {
+    const d = new Date(now.getTime() + k * 86400000), wd = (d.getDay() + 6) % 7;
+    if ((s.days || ALL_DAYS).includes(wd) && (k > 0 || s.time > hm))
+      return T.next + (k === 0 ? T.today : k === 1 ? T.tomorrow : T.wk + T.days[wd]) + " " + s.time;
+  }
+  return "";
+}
+function renderSchedForm() {
+  const k = $("s_kind");
+  if (!k.options.length) for (const [v, txt] of Object.entries(T.kinds)) addOpt(k, v, txt);
+  const wp = $("s_wp");
+  if (!wp.options.length) { for (const [v, txt] of Object.entries(T.wps)) addOpt(wp, v, txt); wp.value = WP_DEFAULT[k.value]; }
+  const need = NEEDS_NAME.includes(k.value);
+  $("s_name").hidden = !need; $("s_vol").hidden = k.value !== "volume";
+  const cur = $("s_name").value; $("s_name").innerHTML = "";
+  if (need) for (const n of schedNames(k.value)) addOpt($("s_name"), n, n, cur);
+  if (data && data.vol_min !== undefined) { $("s_vol").min = data.vol_min; $("s_vol").max = data.vol_max; }
+  const tm = $("t_min"), ta = $("t_act");
+  if (!tm.options.length) {
+    const last = localStorage.getItem("timerMin") || "30";
+    for (const m of [15, 30, 45, 60, 90, 120]) addOpt(tm, String(m), fmt(T.minutes, m), last);
+    for (const [v, txt] of Object.entries(T.tacts)) addOpt(ta, v, txt, localStorage.getItem("timerAct") || "stop");
+  }
+  renderDays();
+}
+$("s_kind").onchange = () => { $("s_wp").value = WP_DEFAULT[$("s_kind").value]; renderSchedForm(); };
+function schedLabel(s) {
+  if (NEEDS_NAME.includes(s.kind)) return s.name;
+  if (s.kind === "volume") return T.kinds.volume + " " + s.name + " dB";
+  return T.kinds[s.kind] || s.kind;
+}
+function renderSched() {
+  const box = $("schedlist"); box.innerHTML = "";
+  if (!extras.schedules.length) { const d = document.createElement("div"); d.className = "empty"; d.textContent = T.schedNone; box.appendChild(d); }
+  extras.schedules.forEach((s, i) => {
+    const row = document.createElement("div"); row.className = "sched";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = s.enabled;
+    cb.onchange = () => { s.enabled = cb.checked; saveSched(); };
+    const t = document.createElement("span"); t.className = "t"; t.textContent = s.time;
+    const n = document.createElement("span"); n.className = "n"; n.textContent = schedLabel(s);
+    const sm = document.createElement("small");
+    sm.textContent = [NEEDS_NAME.includes(s.kind) ? T.kinds[s.kind] : "", daysText(s.days),
+                      s.when_playing && s.when_playing !== "run" ? T.wp + T.wps[s.when_playing] : "",
+                      s.enabled ? nextRun(s) : ""].filter(Boolean).join(" · ");
+    n.appendChild(sm);
+    const acts = document.createElement("span"); acts.className = "acts";
+    const ed = document.createElement("button"); ed.textContent = T.edit; ed.onclick = () => editSched(i);
+    const del = document.createElement("button"); del.textContent = T.del; del.className = "danger";
+    del.onclick = () => { extras.schedules.splice(i, 1); if (editIdx === i) endEdit(); saveSched(); };
+    acts.append(ed, del);
+    row.append(cb, t, n, acts); box.appendChild(row);
+  });
+  const on = extras.schedules.filter(s => s.enabled);
+  set("sched_sum", on.length ? on.map(s => s.time).join(" · ") : "");
+}
+function editSched(i) {
+  const s = extras.schedules[i]; editIdx = i;
+  $("s_time").value = s.time; $("s_kind").value = s.kind; renderSchedForm();
+  if (NEEDS_NAME.includes(s.kind)) $("s_name").value = s.name;
+  if (s.kind === "volume") $("s_vol").value = s.name;
+  sDays = (s.days || ALL_DAYS).slice(); renderDays(); $("s_wp").value = s.when_playing || "run";
+  set("s_add", T.saveEdit); $("s_cancel").hidden = false;
+  $("s_time").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function endEdit() { editIdx = -1; set("s_add", T.add); $("s_cancel").hidden = true; }
+$("s_cancel").onclick = endEdit;
+async function saveSched() {
+  try { const r = await api("/api/schedules", { schedules: extras.schedules }); if (r.ok) extras.schedules = r.schedules; } catch (e) { toast(T.offline, true); }
+  renderSched();
+}
+$("s_add").onclick = () => {
+  const kind = $("s_kind").value, need = NEEDS_NAME.includes(kind);
+  const name = need ? $("s_name").value : kind === "volume" ? $("s_vol").value : "";
+  if ((need && !name) || (kind === "volume" && name === "") || !$("s_time").value) return;
+  const s = { time: $("s_time").value, kind, name, enabled: true, days: sDays.slice(), when_playing: $("s_wp").value };
+  if (editIdx >= 0 && extras.schedules[editIdx]) { s.enabled = extras.schedules[editIdx].enabled; extras.schedules[editIdx] = s; }
+  else extras.schedules.push(s);
+  endEdit(); saveSched();
+};
+$("t_go").onclick = () => {
+  const m = $("t_min").value, a = $("t_act").value;
+  localStorage.setItem("timerMin", m); localStorage.setItem("timerAct", a);
+  powerAct(a, null, T.timerOk, Number(m));
+};
+$("schedbox").addEventListener("toggle", () => { if ($("schedbox").open) { renderSchedForm(); renderSched(); } });
+async function loadExtras() {
+  try { const r = await api("/api/extras"); if (r.ok) { extras = r; renderScenes(); renderSched(); renderReady(); renderABHist(); } } catch (e) {}
+}
+
+// ---------- convolution A/B and blind comparison
+function mLabel(m) {
+  if (m && m.startsWith("eq:")) {
+    const p = ((data && data.eq && data.eq.presets) || []).find(p => p.id === m.slice(3));
+    return m === "eq:" ? T.eqOff : p ? p.label : m.slice(3);
+  }
+  for (const g of (data && data.groups) || []) {
+    for (const [v, mm] of Object.entries(g.variant_matrix || {})) if (mm === m) return (g.variant_labels || {})[v] || v;
+    const st = groupSteps(g).find(s => s.matrix === m);
+    if (st) return (((g.matrix_steps || g.matrix_toggle || {}).label || "") + " " + st.label).trim();
+  }
+  return m || "—";
+}
+function binomP(k, n) {       // chance of a split at least this one-sided by pure guessing (two-sided)
+  if (!n) return 1;
+  k = Math.max(k, n - k); let s = 0, c = 1;
+  for (let i = 0; i <= n; i++) { if (i >= k) s += c; c = c * (n - i) / (i + 1); }
+  return Math.min(1, 2 * s / Math.pow(2, n));
+}
+const pctTxt = p => (p * 100 < 1 ? (p * 100).toFixed(1) : Math.round(p * 100)) + "%";
+function blindSummary(a, b, ka, kb) {
+  const n = ka + kb; if (!n) return T.abNone;
+  const p = binomP(ka, n);
+  let s = T.abResult.replace("{n}", n).replace("{a}", mLabel(a)).replace("{x}", ka).replace("{b}", mLabel(b)).replace("{y}", kb);
+  if (n < 6) s += "\n" + T.abFew;
+  else s += "\n" + (p < 0.05 ? T.abSure.replace("{p}", pctTxt(p)).replace("{w}", mLabel(ka > kb ? a : b)) : T.abUnsure.replace("{p}", pctTxt(p)));
+  return s;
+}
+let abMode = localStorage.getItem("abMode") === "blind" ? "blind" : "ab", abKey = "";
+let abKind = localStorage.getItem("abKind") === "eq" ? "eq" : "matrix";
+function abList(kind) {
+  if (!data || data.down) return [];
+  if (kind === "eq") return data.eq_switch && data.eq ? data.eq.presets.filter(p => p.ok).map(p => "eq:" + p.id) : [];
+  return (data.matrix && data.matrix.list) || [];
+}
+function abCur() { return abKind === "eq" ? "eq:" + ((data.eq && data.eq.current) || "") : data.matrix.current; }
+function renderAB() {
+  const bl = data && data.blind;
+  if (bl) abKind = bl.a.startsWith("eq:") ? "eq" : "matrix";
+  const lm = abList("matrix"), le = abList("eq");
+  if (!bl && (abKind === "eq" ? le : lm).length < 2) abKind = abKind === "eq" ? "matrix" : "eq";
+  const list = abKind === "eq" ? le : lm;
+  $("abbox").hidden = list.length < 2;
+  if (list.length < 2) return;
+  for (const b of $("ab_kind").children) { b.className = b.dataset.k === abKind ? "on" : ""; b.disabled = !!bl || abList(b.dataset.k).length < 2; }
+  if (bl) abMode = "blind";
+  const key = abKind + "|" + list.join("|");
+  if (key !== abKey) {                    // rebuild the lists only when the convolutions change
+    abKey = key;
+    [["ab_a", 0], ["ab_b", 1]].forEach(([id, i]) => {
+      const sel = $(id), keep = localStorage.getItem(id + "_" + abKind);
+      sel.innerHTML = ""; for (const m of list) addOpt(sel, m, mLabel(m));
+      sel.value = list.includes(keep) ? keep : list[i];
+    });
+    if ($("ab_a").value === $("ab_b").value) $("ab_b").value = list.find(m => m !== $("ab_a").value);
+  }
+  if (bl) { $("ab_a").value = bl.a; $("ab_b").value = bl.b; }
+  $("ab_a").disabled = $("ab_b").disabled = !!bl;
+  for (const b of $("ab_mode").children) { b.className = b.dataset.m === abMode ? "on" : ""; b.disabled = !!bl; }
+  $("ab_plain").hidden = abMode !== "ab"; $("ab_blind").hidden = abMode !== "blind";
+  set("ab_hint", abMode === "ab" ? (abKind === "eq" ? T.abHintEq : T.abHint) : T.abBlindHint);
+  const A = $("ab_a").value, B = $("ab_b").value, cur = abCur();
+  $("ab_pa").className = cur === A ? "on" : ""; $("ab_pb").className = cur === B ? "on" : "";
+  $("ab_pa").querySelector("small").textContent = mLabel(A); $("ab_pb").querySelector("small").textContent = mLabel(B);
+  $("ab_startrow").hidden = !!bl; $("ab_run").hidden = !bl;
+  if (bl) {
+    set("ab_round", fmt(T.abRound, bl.round));
+    set("ab_tally", T.abTally.replace("{a}", mLabel(bl.a)).replace("{x}", bl.a_votes).replace("{b}", mLabel(bl.b)).replace("{y}", bl.b_votes));
+    for (const w of ["X", "Y"]) {
+      const p = $("ab_p" + w.toLowerCase()); p.className = bl.playing === w ? "on" : "";
+      p.querySelector("small").textContent = bl.heard.includes(w) ? T.abHeard : T.abNot;
+      const v = $("ab_v" + w.toLowerCase()); v.textContent = T.abPrefer + " " + w; v.disabled = bl.heard.length < 2;
+    }
+  }
+  set("ab_sum", bl ? fmt(T.abSumRun, bl.round) : fmt(T.abUsing, (cur === A ? "A：" : cur === B ? "B：" : "") + mLabel(cur)));
+}
+function renderABHist() {
+  const h = (extras.blind_history || []).slice().reverse();
+  $("ab_hist").hidden = !h.length; $("ab_hist").innerHTML = "";
+  if (!h.length) return;
+  const t = document.createElement("b"); t.textContent = T.abHist; $("ab_hist").appendChild(t);
+  for (const r of h) {
+    const d = document.createElement("div");
+    d.textContent = `${r.time.slice(5)}  ${mLabel(r.a)} ${r.a_votes} : ${r.b_votes} ${mLabel(r.b)}  (${T.abChance.replace("{p}", pctTxt(r.p))})`;
+    $("ab_hist").appendChild(d);
+  }
+}
+$("ab_kind").onclick = e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k || (data && data.blind) || abList(k).length < 2) return;
+  abKind = k; localStorage.setItem("abKind", k); abKey = ""; renderAB();
+};
+$("ab_mode").onclick = e => {
+  const m = e.target.dataset && e.target.dataset.m; if (!m || (data && data.blind)) return;
+  abMode = m; localStorage.setItem("abMode", m); renderAB();
+};
+["ab_a", "ab_b"].forEach(id => $(id).onchange = () => {
+  const other = id === "ab_a" ? "ab_b" : "ab_a";
+  if ($(id).value === $(other).value) $(other).value = [...$(other).options].map(o => o.value).find(v => v !== $(id).value);
+  localStorage.setItem("ab_a_" + abKind, $("ab_a").value); localStorage.setItem("ab_b_" + abKind, $("ab_b").value); renderAB();
+});
+function abSwitch(m, tag) {
+  if (!m || (data && abCur() === m)) return;
+  act(async () => {
+    const r = m.startsWith("eq:") ? await api("/api/eq", { id: m.slice(3) }) : await api("/api/matrix", { name: m });
+    r.ok ? toast(tag + (ZH ? "：" : ": ") + mLabel(m)) : toast(errText(r), true);
+  });
+}
+$("ab_pa").onclick = () => abSwitch($("ab_a").value, "A");
+$("ab_pb").onclick = () => abSwitch($("ab_b").value, "B");
+$("ab_start").onclick = () => {
+  const a = $("ab_a").value, b = $("ab_b").value;
+  if (a === b) return toast(T.abSame, true);
+  act(async () => {
+    const r = await api("/api/blind", { action: "start", a, b });
+    if (r.ok) { set("ab_reveal", ""); toast(T.abStarted); } else toast(errText(r), true);
+  });
+};
+const blindPlay = w => act(async () => { const r = await api("/api/blind", { action: "play", which: w }); if (!r.ok) toast(errText(r), true); });
+const blindVote = w => act(async () => {
+  const r = await api("/api/blind", { action: "vote", which: w });
+  if (!r.ok) return toast(errText(r), true);
+  const v = r.reveal;
+  set("ab_reveal", T.abReveal.replace("{n}", r.blind.round - 1).replace("{x}", mLabel(v.x)).replace("{y}", mLabel(v.y)).replace("{p}", mLabel(v.picked)));
+});
+$("ab_px").onclick = () => blindPlay("X"); $("ab_py").onclick = () => blindPlay("Y");
+$("ab_vx").onclick = () => blindVote("X"); $("ab_vy").onclick = () => blindVote("Y");
+$("ab_end").onclick = async () => {
+  const bl = data && data.blind; if (!bl) return;
+  const msg = blindSummary(bl.a, bl.b, bl.a_votes, bl.b_votes);
+  if (!(await ask(T.abEndQ + "\n\n" + msg, { ok: T.abEnd, no: T.abContinue }))) return;
+  const win = bl.a_votes > bl.b_votes ? bl.a : bl.b_votes > bl.a_votes ? bl.b : "";
+  const keep = win && (await ask(T.abKeepQ.replace("{n}", mLabel(win)), { ok: T.abKeep.replace("{n}", mLabel(win)), no: T.abRestore })) ? win : "";
+  act(async () => {
+    const r = await api("/api/blind", { action: "end", keep });
+    if (r.ok) { set("ab_reveal", ""); toast(T.abEnded + mLabel(r.now)); loadExtras(); } else toast(errText(r), true);
+  });
+};
+
+// ---------- what to do after the phone powers the PC on
+function renderReady() {
+  const p = extras.prefs; if (!p) return;
+  const m = $("r_mode"), s = $("r_prof");
+  if (!m.options.length) for (const [v, t] of Object.entries(T.rmodes)) addOpt(m, v, t);
+  m.value = p.ready_mode;
+  s.innerHTML = ""; addOpt(s, "", T.rlast, p.ready_profile);
+  for (const n of (data && data.profiles) || []) addOpt(s, n, n, p.ready_profile);
+  s.disabled = p.ready_mode === "off";
+}
+async function savePrefs(o) {
+  try { const r = await api("/api/prefs", o); if (r.ok) { extras.prefs = r.prefs; renderReady(); toast(T.rsaved); } else toast(errText(r), true); }
+  catch (e) { toast(T.offline, true); }
+}
+$("r_mode").onchange = () => savePrefs({ ready_mode: $("r_mode").value });
+$("r_prof").onchange = () => savePrefs({ ready_profile: $("r_prof").value });
+$("powerbox").addEventListener("toggle", () => { if ($("powerbox").open) renderReady(); });
+
+// ---------- power
+async function powerAct(action, q, okMsg, minutes) {
+  if (q && !(await ask(q, { danger: action === "shutdown" || action === "restart", ok: T[action] || T.ok }))) return;
+  try {
+    const r = await api("/api/power", minutes ? { action, minutes } : { action });
+    if (r.ok) { toast(okMsg); renderPending(r.pending || null, false); } else toast(errText(r), true);
+  } catch (e) { toast(T.offline, true); }
+}
+$("p_sleep").onclick = () => powerAct("sleep", T.sleepQ, T.sleepOk);
+$("p_restart").onclick = () => powerAct("restart", T.restartQ, T.restartOk);
+$("p_off").onclick = () => powerAct("shutdown", T.offQ, T.offOk);
+// Countdown banner for a pending power action (sleep timer, shutdown, restart)
+let pend = null, pendAt = 0;
+function mmss(s) {
+  s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0");
+}
+function renderPending(p, sleepFailed) {
+  pend = p || null; pendAt = pend ? Date.now() + pend.remaining * 1000 : 0;
+  $("sleepwarn").hidden = !sleepFailed; tickPending();
+}
+function tickPending() {
+  $("pend").hidden = !pend;
+  if (pend) set("pend_t", fmt(T.pend[pend.action] || pend.action, mmss((pendAt - Date.now()) / 1000)));
+}
+setInterval(tickPending, 1000);
+$("pend_x").onclick = () => powerAct("cancel", null, T.cancelOk);
+// Live processing speed: poll HQPlayer once a second for 10 seconds
+let spdRun = false;
+$("spd_go").onclick = async () => {
+  if (spdRun) return; spdRun = true;
+  const btn = $("spd_go"); btn.disabled = true; set("spd_go", T.spdRun);
+  $("spdbox").hidden = false; $("spd_bars").innerHTML = ""; ["spd_sum", "spd_fill", "spd_out"].forEach(i => set(i, ""));
+  set("spd_v", "—"); $("spd_v").className = "big";
+  const sp = [], fl = [];
+  const pct = f => f > 1.5 ? f : f * 100;          // HQPlayer reports the buffer as 0–1
+  for (let i = 10; i > 0; i--) {
+    set("spd_left", fmt(T.spdLeft, i));
+    const t0 = Date.now();
+    try {
+      const r = await api("/api/speed");
+      if (r.ok && r.state === "playing" && r.speed > 0) {
+        sp.push(r.speed); if (r.fill != null) fl.push(pct(r.fill));
+        set("spd_v", fmt(T.spdX, r.speed.toFixed(2))); $("spd_v").className = "big" + (r.speed < 1.1 ? " bad" : "");
+        set("spd_fill", r.fill != null ? fmt(T.spdFill, pct(r.fill).toFixed(1)) : "");
+        set("spd_out", (r.output && r.output.text) || "");
+        const top = Math.max(2, ...sp); $("spd_bars").innerHTML = "";
+        for (const v of sp) { const b = document.createElement("i"); b.style.height = (100 * v / top) + "%"; if (v < 1.1) b.style.background = "var(--err)"; $("spd_bars").appendChild(b); }
+      } else if (r.ok) { set("spd_v", T.spdIdle); $("spd_v").className = "big"; $("spd_v").style.fontSize = "15px"; }
+      else set("spd_v", errText(r));
+    } catch (e) { set("spd_v", T.offline); }
+    await new Promise(res => setTimeout(res, Math.max(0, 1000 - (Date.now() - t0))));
+  }
+  $("spd_v").style.fontSize = ""; set("spd_left", "");
+  if (sp.length) {
+    const mn = Math.min(...sp), av = sp.reduce((a, b) => a + b, 0) / sp.length;
+    set("spd_sum", T.spdSum.replace("{a}", mn.toFixed(2)).replace("{b}", av.toFixed(2)) +
+        (fl.length ? T.spdSumF.replace("{c}", Math.min(...fl).toFixed(1)) : "") + (ZH ? "。" : ". ") + (mn < 1.1 ? T.spdSlow : T.spdOk));
+  } else set("spd_sum", T.spdIdle);
+  btn.disabled = false; set("spd_go", T.spdGo); spdRun = false;
+};
+$("hqpstart").onclick = () => $("hqpstart").dataset.wait ? act(async () => { await api("/api/hqp", { action: "cancel_wait" }); }) : act(async () => {
+  const r = await api("/api/hqp", { action: "start" });
+  r.ok ? toast(T.hqpStarted) : toast(errText(r), true);
+}, T.hqpStarting);
+$("hqpstop").onclick = async () => { if (!(await ask(T.hqpStopQ, { danger: true, ok: T.hqpStop }))) return; act(async () => {
+  const r = await api("/api/hqp", { action: "stop" });
+  r.ok ? toast(T.hqpStopped) : toast(errText(r), true);
+}, T.hqpStopping); };
+
+refresh().then(() => { loadOpts(); loadExtras(); });
+setInterval(() => { if (!document.hidden && !busy) refresh(); }, 4000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); loadExtras(); } });
+</script>
+<footer class="credit">HQP Remote · Marcus17 · Toronto</footer>
+</body>
+</html>
