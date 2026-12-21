@@ -77,8 +77,9 @@ HQPlayer 5/6 只接受 Signalyst 官方客户端（带加密验证）发来的"�
 - **定时任务**：新增倒计时（睡眠定时，到点停止播放 / 睡眠 / 关机）；按时间执行的任务可以选星期几，动作多了设定音量、停止播放、启动/关闭 HQPlayer、睡眠、关机；"正在播放时"可选照常执行、跳过、等播放停止后再执行；列表显示下次执行时间，可以修改。
 
 #### 对比、开机和提醒
-- **卷积对比**（当前配置里存了 2 个以上矩阵配置时出现）：
-  - A/B：选两个矩阵配置，用两个大按钮来回切，不重启。
+- **盲听对比**：可以比较卷积（当前配置里存了 2 个以上矩阵配置时）、EQ 预设，或**滤波器 + 调制器组合**：
+  - 比较滤波：A、B 各选 1x 滤波器、Nx 滤波器和调制器（PCM 模式下是噪声整形），只改其中一项就是单独比较那一项。播放中直接切换，不重启 HQPlayer。HQPlayer 每次设置都会重新初始化（即使值没变），所以每次切换的断音一样，不会泄露答案；盲听期间页面不显示正在用的滤波器和调制器。较重的组合先用"实时播放速率"测一下，低于 1.1× 会断音。
+  - A/B：选两个，用两个大按钮来回切，不重启。
   - 盲听：A、B 每轮随机叫做 X 和 Y。两个都听过才能选；选完马上揭晓。结束时显示每边几票，以及"随便选也能出现这么一边倒"的概率（二项检验）：低于 5% 才说明真的听得出差别。可以选择改用胜出的那个，或恢复测试前的。最近 20 次结果保存在 `blind_results.json`。
 - **开机后自动启动 HQPlayer**（"电脑电源"里设置）：用 App 开机时启动（默认）/ 每次开机都启动 / 不启动，可以指定用哪套配置（默认用上次的）。需要 Windows 自动登录，遥控服务才会在开机后运行。
 - **问题提醒**：服务每 5 秒看一次 HQPlayer，遇到削波（每首歌提醒一次）、处理速度连续 3 次低于 1.1× 实时、网桥上的解码器断开超过 20 秒、在等解码器开机、定时任务失败，就记一条提醒。手机 App 通过 `GET /api/alerts?since=<上次的编号>&boot=<boot>` 读取并弹通知。
@@ -157,8 +158,9 @@ The toggle takes any number of options and wraps onto more lines when they do no
 - **Timers**: a countdown (sleep timer: stop playback / sleep / shut down when it ends); timed tasks can run on chosen weekdays and can also set the volume, stop playback, start or close HQPlayer, sleep or shut down the PC; "while playing" can run anyway, skip, or wait until playback stops; the list shows the next run and entries can be edited.
 
 #### Comparison, power-on and alerts
-- **Compare convolutions** (shown when the current profile holds two or more matrix profiles):
-  - A/B: pick two matrix profiles and switch between them with two big buttons, without a restart.
+- **Compare / blind test**: convolutions (when the current profile holds two or more matrix profiles), EQ presets, or **filter + modulator combinations**:
+  - Filters: pick a 1x filter, Nx filter and modulator (noise shaper in PCM mode) for A and for B; change just one of them to compare only that. Switched live, without restarting HQPlayer. HQPlayer reinitializes on every Set command, even to the same value, so every switch drops out the same way and gives nothing away; during a blind test the page hides the filter and modulator in use. Check heavy combinations with the live processing speed first: below 1.1x the sound drops out.
+  - A/B: pick two and switch between them with two big buttons, without a restart.
   - Blind: A and B are randomly called X and Y each round. You can pick only after hearing both, and each pick is revealed at once. At the end you see the votes and how likely so one-sided a split is from pure guessing (binomial test); below 5% means you really hear a difference. You can then keep the winner or restore what was in use. The last 20 results are kept in `blind_results.json`.
 - **Start HQPlayer after power-on** (under PC power): when the app powers the PC on (default) / after every boot / never, with a chosen profile (default: the last one). Windows must sign in automatically for the remote service to run after a boot.
 - **Problem alerts**: the service checks HQPlayer every 5 s and records an alert for clipping (once per track), processing speed under 1.1× realtime three times in a row, a bridge's DAC disconnected for over 20 s, waiting for the DAC, and failed timers. A phone app reads them with `GET /api/alerts?since=<last id>&boot=<boot>` and shows notifications.

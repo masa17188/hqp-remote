@@ -448,10 +448,13 @@ def status() -> dict:
     # The page works with base matrix profiles; EQ copies are chosen with the EQ bar.
     mlist = [m for m in raw_list if not split_eq(m)[1]]
     mcur = split_eq(raw_cur)[0]
+    now = _now_playing(stt)
     if BLIND["active"]:
         # a blind test must not show what is playing
         if BLIND["a"].startswith("eq:"):
             eq["current"] = BLIND["orig"][3:]
+        elif BLIND["a"].startswith("dsp:"):
+            now["filter"] = now["shaper"] = ""
         else:
             mcur = BLIND["orig"]
     rate = int(float(st.get("active_rate", "0") or 0))
@@ -466,7 +469,7 @@ def status() -> dict:
         "volume": vol,
         "vol_min": float(vr.get("min", "-60") or -60), "vol_max": float(vr.get("max", "0") or 0),
         "muted": MUTE["on"],
-        "now": _now_playing(stt),
+        "now": now,
         "profiles": names,
         "active": lst.get("active") or guess_active(names, mcur) or load_last(),
         "matrix": {"list": mlist, "current": "" if BLIND["active"] else mcur},
@@ -602,9 +605,6 @@ def load_profile(name: str) -> dict:
         SWITCH_LOCK.release()
 
 
-_FILTERS = []
-
-
 def _items(cmd: str, tag: str):
     return list(hqp(f"<{cmd}/>").iter(tag))
 
@@ -614,24 +614,68 @@ def options() -> dict:
 
     HQPlayer's <State/> and the Set* commands use list indexes, not the
     'value' codes stored in settings files."""
-    global _FILTERS
     st = hqp("<State/>").attrib
-    if not _FILTERS:
-        _FILTERS = [{"i": int(f.get("index")), "name": f.get("name")} for f in _items("GetFilters", "FiltersItem")]
+    # Not cached: HQPlayer's filter list can change (output mode, version), and a stale list
+    # shows the wrong names.
+    filters = [{"i": int(f.get("index")), "name": f.get("name")} for f in _items("GetFilters", "FiltersItem")]
     modes = [{"i": int(m.get("index")), "name": m.get("name"), "value": m.get("value")}
              for m in _items("GetModes", "ModesItem")]
     shapers = [{"i": int(s.get("index")), "name": s.get("name")} for s in _items("GetShapers", "ShapersItem")]
     rates = [{"i": int(r.get("index")), "rate": int(r.get("rate"))} for r in _items("GetRates", "RatesItem")]
     cur_mode = next((m for m in modes if str(m["i"]) == st.get("mode")), None)
+    cur = {k: int(st.get(k, "0") or 0) for k in ("mode", "filter1x", "filterNx", "shaper", "rate")}
+    hide = BLIND["active"] and BLIND["a"].startswith("dsp:")
+    if hide:
+        # a filter / modulator blind test must not show what is playing
+        p = _combo_parse(BLIND["orig"])
+        idx = lambda lst, n: next((x["i"] for x in lst if x["name"] == n), -1)
+        if p:
+            cur.update(filter1x=idx(filters, p[0]), filterNx=idx(filters, p[1]), shaper=idx(shapers, p[2]))
     return {
         "ok": True,
         "modes": modes,
-        "filters": _FILTERS,
+        "filters": filters,
         "shapers": shapers,
         "rates": rates,
         "sdm": bool(cur_mode and cur_mode["value"] == "1"),
-        "cur": {k: int(st.get(k, "0") or 0) for k in ("mode", "filter1x", "filterNx", "shaper", "rate")},
+        "cur": cur,
+        "combo": "" if hide else _combo_of(cur, filters, shapers),
     }
+
+
+# A filter + modulator combination is written "dsp:<1x filter>|<Nx filter>|<modulator or noise shaper>",
+# by name (HQPlayer's list indexes can change). It is switched live, without restarting HQPlayer.
+def _combo_parse(item: str):
+    if not item.startswith("dsp:"):
+        return None
+    p = item[4:].split("|")
+    return p if len(p) == 3 and all(p) else None
+
+
+def _combo_of(cur: dict, filters: list, shapers: list) -> str:
+    name = lambda lst, i: next((x["name"] for x in lst if x["i"] == i), "")
+    p = [name(filters, cur.get("filter1x")), name(filters, cur.get("filterNx")), name(shapers, cur.get("shaper"))]
+    return "dsp:" + "|".join(p) if all(p) else ""
+
+
+def set_combo(item: str) -> dict:
+    """Set the 1x filter, Nx filter and modulator together. HQPlayer restarts its processing on
+    every Set command, even to the same value, so every switch has the same short dropout."""
+    p = _combo_parse(item)
+    if not p:
+        return {"ok": False, "error": "bad_request"}
+    o = options()
+    idx = lambda lst, n: next((x["i"] for x in lst if x["name"] == n), None)
+    f1, fn, sh = idx(o["filters"], p[0]), idx(o["filters"], p[1]), idx(o["shapers"], p[2])
+    if None in (f1, fn, sh):
+        return {"ok": False, "error": "no_combo"}
+    for cmd in (f'<SetFilter value="{fn}" value1x="{f1}"/>', f'<SetShaping value="{sh}"/>'):
+        r = hqp(cmd, timeout=20)
+        if r.get("result") != "OK":
+            return {"ok": False, "error": "refused", "detail": (r.text or r.get("result") or "")}
+    out = options()
+    out["ok"] = True
+    return out
 
 
 def set_option(what: str, index: int) -> dict:
@@ -1499,6 +1543,9 @@ def _eq_comp(item: str) -> float:
 
 
 def _blind_apply(item: str) -> dict:
+    if item.startswith("dsp:"):
+        r = set_combo(item)
+        return {"ok": True} if r.get("ok") else r
     if not item.startswith("eq:"):
         return set_matrix(item)
     mlist, cur = matrix_info()
@@ -1535,6 +1582,23 @@ def blind(data: dict) -> dict:
             if BLIND["active"] and BLIND.get("vol") is not None:
                 vol = BLIND["vol"]
             BLIND.update(vol=vol, vol_base=base_v)
+        elif a.startswith("dsp:") and b.startswith("dsp:"):
+            o = options()
+            names_f = {x["name"] for x in o["filters"]}
+            names_s = {x["name"] for x in o["shapers"]}
+            for it in (a, b):
+                p = _combo_parse(it)
+                if not p or p[0] not in names_f or p[1] not in names_f or p[2] not in names_s:
+                    return {"ok": False, "error": "no_combo"}
+            orig = BLIND["orig"] if BLIND["active"] else o["combo"]
+            if not orig:
+                return {"ok": False, "error": "hqp_down"}
+            if BLIND["active"] and BLIND.get("vol") is not None:
+                try:
+                    hqp(f'<Volume value="{BLIND["vol"]:.1f}"/>')
+                except Exception:
+                    pass
+            BLIND.update(vol=None, vol_base=None)
         elif a in mlist and b in mlist:
             orig = split_eq(cur)[0]
             if BLIND["active"] and BLIND.get("vol") is not None:
@@ -1588,6 +1652,8 @@ def blind(data: dict) -> dict:
         try:
             if target.startswith("eq:"):
                 set_eq(target[3:])
+            elif target.startswith("dsp:"):
+                set_combo(target)
             elif target:
                 set_matrix(target)
             if vol is not None:
@@ -1775,6 +1841,7 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/prefs": lambda: save_prefs(data),
                 "/api/ready": lambda: ready("phone"),
                 "/api/eq": lambda: set_eq(str(data.get("id", ""))),
+                "/api/combo": lambda: set_combo(name),
             }
             if self.path in routes:
                 return self._json(routes[self.path]())

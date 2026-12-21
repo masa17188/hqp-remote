@@ -123,6 +123,8 @@
   .abbtns button.pick { font-size:16px; padding:13px 6px; }
   .abbtns button:disabled { opacity:.4; }
   .abres { font-size:14px; margin:2px 0 10px; color:var(--gold); }
+  .combo { border-top:1px solid var(--line); padding-top:10px; margin-top:2px; }
+  .combo > b { display:block; font-size:15px; margin:0 0 8px; color:var(--gold); }
   .abhist { font-size:12px; color:var(--dim); border-top:1px solid var(--line); padding:8px 0 12px; line-height:1.7; }
   select:disabled { opacity:.6; }
   .eqgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
@@ -264,10 +266,24 @@
 
 <details class="fold" id="abbox" hidden>
   <summary><b id="l_ab"></b><span id="ab_sum"></span></summary>
-  <div class="seg" id="ab_kind"><button data-k="matrix"></button><button data-k="eq"></button></div>
+  <div class="seg" id="ab_kind"><button data-k="matrix"></button><button data-k="eq"></button><button data-k="dsp"></button></div>
   <div class="seg" id="ab_mode"><button data-m="ab"></button><button data-m="blind"></button></div>
-  <div class="opt"><label>A</label><select id="ab_a"></select></div>
-  <div class="opt"><label>B</label><select id="ab_b"></select></div>
+  <div id="ab_pick">
+    <div class="opt"><label>A</label><select id="ab_a"></select></div>
+    <div class="opt"><label>B</label><select id="ab_b"></select></div>
+  </div>
+  <div id="ab_combo" hidden>
+    <div class="combo"><b>A</b>
+      <div class="opt"><label class="l_cf1"></label><select id="ab_a1"></select></div>
+      <div class="opt"><label class="l_cfn"></label><select id="ab_an"></select></div>
+      <div class="opt"><label class="l_csh"></label><select id="ab_as"></select></div>
+    </div>
+    <div class="combo"><b>B</b>
+      <div class="opt"><label class="l_cf1"></label><select id="ab_b1"></select></div>
+      <div class="opt"><label class="l_cfn"></label><select id="ab_bn"></select></div>
+      <div class="opt"><label class="l_csh"></label><select id="ab_bs"></select></div>
+    </div>
+  </div>
   <div id="ab_plain">
     <div class="abbtns"><button id="ab_pa">A<small></small></button><button id="ab_pb">B<small></small></button></div>
   </div>
@@ -363,9 +379,11 @@ const T = ZH ? {
   phint:"关机或重启前，会先停止播放、正常关闭 HQPlayer，你在手机上切换过的卷积也会保存下来。睡眠或关机后，用手机上的“HQP 遥控”App 或下拉菜单里的“HQP 开机”按钮可以开机或唤醒电脑（网页版做不到）。开机后要自动启动 HQPlayer，电脑需要设置成自动登录 Windows。",
   ready:"自动启动", rprof:"用哪套", rmodes:{ phone:"用 App 开机时", always:"每次开机时", off:"不自动启动" },
   rlast:"上次用的设置", rsaved:"已保存",
-  ab:"盲听对比", abModes:{ ab:"A/B 切换", blind:"盲听" }, abKinds:{ matrix:"比较卷积", eq:"比较 EQ" }, abUsing:"正在用 {n}",
+  ab:"盲听对比", abModes:{ ab:"A/B 切换", blind:"盲听" }, abKinds:{ matrix:"比较卷积", eq:"比较 EQ", dsp:"比较滤波" }, abUsing:"正在用 {n}",
   abHintEq:"选好两个 EQ 预设，同一段音乐里点 A、B 来回切换。A/B 切换不补偿音量（提升类预设会小声一点）；盲听会自动调音量，让两边中频一样响，结束后恢复。",
   abHint:"选好 A 和 B，同一段音乐里点 A、B 来回切换。不用重启 HQPlayer，切换时声音会断一下。",
+  abHintDsp:"A、B 各选 1x 滤波器、Nx 滤波器和调制器（PCM 模式下是噪声整形）。只改其中一项，就是单独比较那一项。切换不用重启 HQPlayer，每次都会断音 1–2 秒。较重的组合先用“实时播放速率”测一下：低于 1.1× 会断音，盲听时会暴露是哪一个。",
+  abHintDspSame:"A 和 B 现在一样：改一下 B 的滤波器或调制器。",
   abBlindHint:"开始后，A 和 B 会被随机叫做 X 和 Y，每轮重新随机。先把 X 和 Y 都听一遍（可以来回多听），再选更喜欢的，选完马上揭晓。建议做 10 轮左右。每次点 X 或 Y 都会重新载入，声音都会断一下，不会泄露答案。",
   abStart:"▶ 开始盲听", abStarted:"盲听开始：先听 X 和 Y", abRound:"第 {n} 轮", abTally:"{a} {x} 票 · {b} {y} 票",
   abPrefer:"更喜欢", abHeard:"听过", abNot:"还没听",
@@ -387,7 +405,8 @@ const T = ZH ? {
         no_exe:"找不到 HQPlayer 程序，请在 config.json 里填写 hqplayer_exe", cannot_close:"HQPlayer 关不掉，没有切换",
         no_dac:"解码器没开机。请打开解码器，开好后 HQPlayer 会自动启动（最多等 15 分钟）", engine_failed:"HQPlayer 的音频输出启动失败", slow_start:"HQPlayer 1 分钟内没有准备好。最常见的原因是这个配置用的解码器没开机：先打开解码器，再点“关闭 HQPlayer”和“启动 HQPlayer”", pin:"PIN 码不对", server:"出错了", refused:"HQPlayer 拒绝了这个设置",
         no_matrix:"当前配置里没有这个卷积，改为切换配置", no_scene:"没有这个场景", power_off:"电源控制已关闭", bad_request:"参数不对",
-        listen_both:"先把 X 和 Y 都听一遍再选", no_blind:"盲听已经结束了" }
+        listen_both:"先把 X 和 Y 都听一遍再选", no_blind:"盲听已经结束了",
+        no_combo:"当前模式（PCM / SDM）里没有这个滤波器或调制器，请重新选" }
 } : {
   title:"HQPlayer Remote", cur:"Current profile", unknown:"(unknown until you switch once)", idle:"Not playing", vol:"Volume",
   playing:"Playing", paused:"Paused", stopped:"Stopped", other:"Other",
@@ -426,9 +445,11 @@ const T = ZH ? {
   phint:"Before a shutdown or restart, playback stops and HQPlayer closes normally, so a convolution you switched from the phone is saved. The HQP Remote Android app, or its \"HQP power on\" quick-settings tile, can power on or wake the PC (this web page cannot). To start HQPlayer by itself after power-on, Windows must sign in automatically.",
   ready:"Auto-start", rprof:"Profile", rmodes:{ phone:"When the app powers on", always:"After every boot", off:"Never" },
   rlast:"Last used settings", rsaved:"Saved",
-  ab:"Compare / blind test", abModes:{ ab:"A/B", blind:"Blind" }, abKinds:{ matrix:"Convolutions", eq:"EQ presets" }, abUsing:"Using {n}",
+  ab:"Compare / blind test", abModes:{ ab:"A/B", blind:"Blind" }, abKinds:{ matrix:"Convolutions", eq:"EQ presets", dsp:"Filters" }, abUsing:"Using {n}",
   abHintEq:"Pick two EQ presets and tap A and B during the same music. A/B does not match levels (boosting presets are a little quieter); the blind test sets the volume so both are equally loud in the mids, and puts it back afterwards.",
   abHint:"Pick A and B, then tap A and B back and forth during the same music. No HQPlayer restart; the sound drops out briefly on each switch.",
+  abHintDsp:"Pick a 1x filter, Nx filter and modulator (noise shaper in PCM mode) for A and for B. Change only one of them to compare just that one. No HQPlayer restart; each switch drops out for 1–2 s. Check heavy combinations with the live processing speed first: below 1.1x the sound drops out, which gives a blind test away.",
+  abHintDspSame:"A and B are the same now: change B's filter or modulator.",
   abBlindHint:"A and B get random names X and Y, new for every round. Listen to both X and Y (as often as you like), pick the one you prefer, and see what it was. About 10 rounds is a good test. Every tap on X or Y reloads it, so the dropout gives nothing away.",
   abStart:"▶ Start blind test", abStarted:"Blind test started: listen to X and Y", abRound:"Round {n}", abTally:"{a} {x} · {b} {y}",
   abPrefer:"Prefer", abHeard:"heard", abNot:"not yet",
@@ -450,7 +471,8 @@ const T = ZH ? {
         no_exe:"HQPlayer not found; set hqplayer_exe in config.json", cannot_close:"Could not close HQPlayer; not switched",
         no_dac:"The DAC is switched off. Turn it on and HQPlayer will start by itself (waits up to 15 minutes)", engine_failed:"HQPlayer could not start its audio output", slow_start:"HQPlayer was not ready within 1 minute. Most often the DAC this profile uses is switched off: turn it on, then Close and Start HQPlayer again", pin:"Wrong PIN", server:"Error", refused:"HQPlayer refused this setting",
         no_matrix:"This profile doesn't have that convolution; loading the profile instead", no_scene:"No such scene", power_off:"Power control is disabled", bad_request:"Bad request",
-        listen_both:"Listen to both X and Y first", no_blind:"The blind test has already ended" }
+        listen_both:"Listen to both X and Y first", no_blind:"The blind test has already ended",
+        no_combo:"That filter or modulator is not available in the current mode (PCM / SDM); pick again" }
 };
 const $ = id => document.getElementById(id);
 const fmt = (s, n) => s.replace("{n}", n);
@@ -773,11 +795,14 @@ function renderOpts() {
   fill($("fn"), opts.filters, c.filterNx, f => f.name);
   fill($("sh"), opts.shapers, c.shaper, s => s.name);
   fill($("rate"), opts.rates, c.rate, r => rateText(r.rate, opts.sdm));
+  const lock = !!(data && data.blind && data.blind.a.startsWith("dsp:"));
+  for (const id of ["f1", "fn", "sh", "rate"]) $(id).disabled = lock;
+  for (const b of seg.children) b.disabled = lock;
   const mode = opts.modes.find(m => m.i === c.mode), sh = opts.shapers.find(s => s.i === c.shaper), r = opts.rates.find(x => x.i === c.rate);
   set("dsp_sum", [mode ? (T.modes[mode.name] || mode.name) : "", r ? rateText(r.rate, opts.sdm) : "", sh ? sh.name : ""].filter(Boolean).join(" · "));
 }
 async function loadOpts() {
-  try { const r = await api("/api/options"); if (r.ok) { opts = r; renderOpts(); } } catch (e) {}
+  try { const r = await api("/api/options"); if (r.ok) { opts = r; renderOpts(); renderAB(); } } catch (e) {}
 }
 function setOpt(what, index) {
   act(async () => {
@@ -953,7 +978,18 @@ async function loadExtras() {
 }
 
 // ---------- convolution A/B and blind comparison
+const shortF = n => n.replace(/^poly-sinc-/, "");
+function diffLabel(m, other) {            // a combination by what differs from the other side
+  if (!(m || "").startsWith("dsp:") || !(other || "").startsWith("dsp:") || m === other) return mLabel(m);
+  const p = m.slice(4).split("|"), q = other.slice(4).split("|");
+  return p.map((x, i) => x !== q[i] ? (i < 2 ? shortF(x) : x) : "").filter(Boolean).join(" + ");
+}
 function mLabel(m) {
+  if (m && m.startsWith("dsp:")) {
+    const p = m.slice(4).split("|");
+    if (p.length !== 3) return m;
+    return (p[0] === p[1] ? shortF(p[1]) : shortF(p[0]) + " / " + shortF(p[1])) + " + " + p[2];
+  }
   if (m && m.startsWith("eq:")) {
     const p = ((data && data.eq && data.eq.presets) || []).find(p => p.id === m.slice(3));
     return m === "eq:" ? T.eqOff : p ? p.label : m.slice(3);
@@ -981,25 +1017,62 @@ function blindSummary(a, b, ka, kb) {
   return s;
 }
 let abMode = localStorage.getItem("abMode") === "blind" ? "blind" : "ab", abKey = "";
-let abKind = localStorage.getItem("abKind") === "eq" ? "eq" : "matrix";
+let abKind = ["eq", "dsp"].includes(localStorage.getItem("abKind")) ? localStorage.getItem("abKind") : "matrix";
+const AB_KINDS = ["matrix", "eq", "dsp"], CSEL = { a: ["ab_a1", "ab_an", "ab_as"], b: ["ab_b1", "ab_bn", "ab_bs"] };
+const kindOf = item => item.startsWith("eq:") ? "eq" : item.startsWith("dsp:") ? "dsp" : "matrix";
 function abList(kind) {
   if (!data || data.down) return [];
+  if (kind === "dsp") return ["dsp:A", "dsp:B"];      // any two combinations; chosen with the selects
   if (kind === "eq") return data.eq_switch && data.eq ? data.eq.presets.filter(p => p.ok).map(p => "eq:" + p.id) : [];
   return (data.matrix && data.matrix.list) || [];
 }
-function abCur() { return abKind === "eq" ? "eq:" + ((data.eq && data.eq.current) || "") : data.matrix.current; }
+function abCur() {
+  if (abKind === "dsp") return (opts && opts.combo) || "";
+  return abKind === "eq" ? "eq:" + ((data.eq && data.eq.current) || "") : data.matrix.current;
+}
+function abVal(side) {                    // "a" or "b": the chosen item
+  if (abKind !== "dsp") return $("ab_" + side).value;
+  const v = CSEL[side].map(id => $(id).value);
+  return v.every(Boolean) ? "dsp:" + v.join("|") : "";
+}
+function comboSet(side, item) {
+  const p = (item || "").slice(4).split("|"); if (p.length !== 3) return;
+  CSEL[side].forEach((id, i) => { if ([...$(id).options].some(o => o.value === p[i])) $(id).value = p[i]; });
+}
+let comboKey = "";
+function renderCombo(bl) {
+  if (!opts) { if (!renderCombo.busy && data && !data.down) { renderCombo.busy = true; loadOpts().finally(() => renderCombo.busy = false); } return; }
+  const key = opts.cur.mode + "|" + opts.filters.map(f => f.name).join(",") + "|" + opts.shapers.map(s => s.name).join(",");
+  if (key !== comboKey) {                 // the lists change with the mode (PCM / SDM)
+    comboKey = key;
+    for (const side of ["a", "b"]) {
+      CSEL[side].forEach((id, i) => {
+        const sel = $(id); sel.innerHTML = "";
+        for (const it of i < 2 ? opts.filters : opts.shapers) addOpt(sel, it.name, it.name);
+      });
+      comboSet(side, opts.combo);
+      comboSet(side, localStorage.getItem("ab_combo_" + side));
+    }
+  }
+  if (bl) { comboSet("a", bl.a); comboSet("b", bl.b); }
+  for (const id of [...CSEL.a, ...CSEL.b]) $(id).disabled = !!bl;
+  document.querySelectorAll(".l_cf1").forEach(e => e.textContent = T.f1);
+  document.querySelectorAll(".l_cfn").forEach(e => e.textContent = T.fn);
+  document.querySelectorAll(".l_csh").forEach(e => e.textContent = opts.sdm ? T.mod : T.dither);
+}
 function renderAB() {
   const bl = data && data.blind;
-  if (bl) abKind = bl.a.startsWith("eq:") ? "eq" : "matrix";
-  const lm = abList("matrix"), le = abList("eq");
-  if (!bl && (abKind === "eq" ? le : lm).length < 2) abKind = abKind === "eq" ? "matrix" : "eq";
-  const list = abKind === "eq" ? le : lm;
+  if (bl) abKind = kindOf(bl.a);
+  if (!bl && abList(abKind).length < 2) abKind = AB_KINDS.find(k => abList(k).length >= 2) || abKind;
+  const list = abList(abKind);
   $("abbox").hidden = list.length < 2;
   if (list.length < 2) return;
   for (const b of $("ab_kind").children) { b.className = b.dataset.k === abKind ? "on" : ""; b.disabled = !!bl || abList(b.dataset.k).length < 2; }
   if (bl) abMode = "blind";
+  $("ab_pick").hidden = abKind === "dsp"; $("ab_combo").hidden = abKind !== "dsp";
+  if (abKind === "dsp") renderCombo(bl);
   const key = abKind + "|" + list.join("|");
-  if (key !== abKey) {                    // rebuild the lists only when the convolutions change
+  if (abKind !== "dsp" && key !== abKey) {                    // rebuild the lists only when the convolutions change
     abKey = key;
     [["ab_a", 0], ["ab_b", 1]].forEach(([id, i]) => {
       const sel = $(id), keep = localStorage.getItem(id + "_" + abKind);
@@ -1008,14 +1081,16 @@ function renderAB() {
     });
     if ($("ab_a").value === $("ab_b").value) $("ab_b").value = list.find(m => m !== $("ab_a").value);
   }
-  if (bl) { $("ab_a").value = bl.a; $("ab_b").value = bl.b; }
+  if (bl && abKind !== "dsp") { $("ab_a").value = bl.a; $("ab_b").value = bl.b; }
   $("ab_a").disabled = $("ab_b").disabled = !!bl;
   for (const b of $("ab_mode").children) { b.className = b.dataset.m === abMode ? "on" : ""; b.disabled = !!bl; }
   $("ab_plain").hidden = abMode !== "ab"; $("ab_blind").hidden = abMode !== "blind";
-  set("ab_hint", abMode === "ab" ? (abKind === "eq" ? T.abHintEq : T.abHint) : T.abBlindHint);
-  const A = $("ab_a").value, B = $("ab_b").value, cur = abCur();
+  const A = abVal("a"), B = abVal("b"), cur = abCur();
+  set("ab_hint", abKind === "dsp" && !bl && A && A === B ? T.abHintDspSame
+      : abMode === "ab" ? (abKind === "eq" ? T.abHintEq : abKind === "dsp" ? T.abHintDsp : T.abHint)
+      : T.abBlindHint + (abKind === "dsp" ? " " + T.abHintDsp : ""));
   $("ab_pa").className = cur === A ? "on" : ""; $("ab_pb").className = cur === B ? "on" : "";
-  $("ab_pa").querySelector("small").textContent = mLabel(A); $("ab_pb").querySelector("small").textContent = mLabel(B);
+  $("ab_pa").querySelector("small").textContent = diffLabel(A, B); $("ab_pb").querySelector("small").textContent = diffLabel(B, A);
   $("ab_startrow").hidden = !!bl; $("ab_run").hidden = !bl;
   if (bl) {
     set("ab_round", fmt(T.abRound, bl.round));
@@ -1042,6 +1117,7 @@ function renderABHist() {
 $("ab_kind").onclick = e => {
   const k = e.target.dataset && e.target.dataset.k; if (!k || (data && data.blind) || abList(k).length < 2) return;
   abKind = k; localStorage.setItem("abKind", k); abKey = ""; renderAB();
+  if (k === "dsp") loadOpts();
 };
 $("ab_mode").onclick = e => {
   const m = e.target.dataset && e.target.dataset.m; if (!m || (data && data.blind)) return;
@@ -1052,17 +1128,21 @@ $("ab_mode").onclick = e => {
   if ($(id).value === $(other).value) $(other).value = [...$(other).options].map(o => o.value).find(v => v !== $(id).value);
   localStorage.setItem("ab_a_" + abKind, $("ab_a").value); localStorage.setItem("ab_b_" + abKind, $("ab_b").value); renderAB();
 });
+for (const side of ["a", "b"]) for (const id of CSEL[side]) $(id).onchange = () => {
+  localStorage.setItem("ab_combo_" + side, abVal(side)); renderAB();
+};
 function abSwitch(m, tag) {
   if (!m || (data && abCur() === m)) return;
   act(async () => {
-    const r = m.startsWith("eq:") ? await api("/api/eq", { id: m.slice(3) }) : await api("/api/matrix", { name: m });
+    const r = m.startsWith("eq:") ? await api("/api/eq", { id: m.slice(3) })
+            : m.startsWith("dsp:") ? await api("/api/combo", { name: m }) : await api("/api/matrix", { name: m });
     r.ok ? toast(tag + (ZH ? "：" : ": ") + mLabel(m)) : toast(errText(r), true);
   });
 }
-$("ab_pa").onclick = () => abSwitch($("ab_a").value, "A");
-$("ab_pb").onclick = () => abSwitch($("ab_b").value, "B");
+$("ab_pa").onclick = () => abSwitch(abVal("a"), "A");
+$("ab_pb").onclick = () => abSwitch(abVal("b"), "B");
 $("ab_start").onclick = () => {
-  const a = $("ab_a").value, b = $("ab_b").value;
+  const a = abVal("a"), b = abVal("b");
   if (a === b) return toast(T.abSame, true);
   act(async () => {
     const r = await api("/api/blind", { action: "start", a, b });
