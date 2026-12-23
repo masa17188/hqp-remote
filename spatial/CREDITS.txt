@@ -1,0 +1,30 @@
+Virtual speakers ("Legendary Ears") and concert hall of HQP Remote
+Made with tools/make_spatial.py. The room, the reverberation and head 0 are calculated.
+Heads 1 to 10 use the directional part (minimum phase, bass below 180-450 Hz calculated) of these measurements.
+11 and 12 are recordings of real rooms: shortened, both speakers starting together and equally loud, tone evened out.
+
+vsN_1_*          KEMAR    W. G. Gardner and K. D. Martin (1995), "HRTF measurements of a KEMAR", J. Acoust. Soc. Am. 97, 3907-3908.
+                 Copyright 1994 MIT Media Laboratory. Provided free with no restrictions on use, provided the authors are cited.
+                 https://sound.media.mit.edu/resources/KEMAR.html
+vsN_2_*, vsN_5_* Neumann KU 100 and KEMAR: SADIE II database, subjects D1 and D2. Copyright 2018 University of York.
+                 C. Armstrong, L. Thresh, D. Murphy, G. Kearney (2018), "A Perceptual Evaluation of Individual and Non-Individual
+                 HRTFs: A Case Study of the SADIE II Database", Applied Sciences 8(11), 2029, https://doi.org/10.3390/app8112029
+                 Licensed under the Apache License, Version 2.0, http://www.apache.org/licenses/LICENSE-2.0. Changed as described above.
+vsN_3_*          Brueel & Kjaer HATS: Meta Reality Labs Research, database SS2 (mannequins), file HATS051123_1_processed.sofa.
+                 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+vsN_4_*          FABIAN: F. Brinkmann, M. Dinakaran, R. Pelzer, P. Grosche, D. Voss, S. Weinzierl (2019), "A Cross-Evaluated Database of
+                 Measured and Simulated HRTFs Including 3D Head Meshes, Anthropometric Features, and Headphone Impulse Responses",
+                 J. Audio Eng. Soc. 67(9). HUTUBS database, subject 1 (head and torso simulator FABIAN), CC BY 4.0.
+vsN_6_*          HEAD acoustics HMS II.3, and
+vsN_7_* to 10    Neumann KU 100 wearing AKG K1000 headphones (7), a helmet (8), a baseball cap (9), an Oculus Rift (10):
+                 C. Poerschmann, J. M. Arend, R. Gillioz (2019), "How Wearing Headgear Affects Measured Head-Related Transfer
+                 Functions", EAA Spatial Audio Signal Processing Symposium. TH Koeln.
+vsN_11_*, 12     WDR Control Room 1 (Genelec 8260) and Control Room 7 (B&W 803D), recorded with a Neumann KU 100:
+                 P. Stade, B. Bernschuetz, M. Ruehl (2012), "A Spatial Audio Impulse Response Compilation Captured at the WDR
+                 Broadcast Studios". TH Koeln.
+
+The files vsN_6 to vsN_12 are changed versions of CC BY-SA 3.0 material and are therefore under the same licence
+themselves, whatever licence the program has: https://creativecommons.org/licenses/by-sa/3.0/
+
+All files except those of MIT were taken from https://sofacoustics.org/data/database/
+Product and company names belong to their owners and only say where the data comes from.

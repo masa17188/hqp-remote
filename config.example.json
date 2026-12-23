@@ -1,116 +1,13 @@
 {
-    "port":  8765,
-    "pin":  "",
-    "lan_only":  true,
-    "hqplayer_exe":  "",
-    "settings_dir":  "",
-    "allow_power":  true,
-    "groups":  [
-
-               ],
-    "eq":  {
-               "presets":  [
-                               {
-                                   "id":  "",
-                                   "label":  "原声",
-                                   "hint":  "钢琴/四重奏", "label_en": "Natural", "hint_en": "Piano/quartet"
-                               },
-                               {
-                                   "id":  "warm",
-                                   "label":  "温暖",
-                                   "hint":  "爵士/小提琴", "label_en": "Warm", "hint_en": "Jazz/violin",
-                                   "gain":  -1.5,
-                                   "process":  "iir:type=lshelf;f=120;q=0.71;g=1.5;p=m,iir:type=hshelf;f=6000;q=0.71;g=-1.5;p=m"
-                               },
-                               {
-                                   "id":  "orch",
-                                   "label":  "大编制",
-                                   "hint":  "交响乐", "label_en": "Orchestral", "hint_en": "Symphony",
-                                   "gain":  -2.0,
-                                   "process":  "iir:type=lshelf;f=60;q=0.71;g=2;p=m,iir:type=hshelf;f=10000;q=0.71;g=1;p=m"
-                               },
-                               {
-                                   "id":  "vocal",
-                                   "label":  "人声",
-                                   "hint":  "香颂/华语", "label_en": "Vocal", "hint_en": "Chanson/C-pop",
-                                   "gain":  -1.5,
-                                   "process":  "iir:type=peak;f=2500;q=0.7;g=1.5;p=m,iir:type=peak;f=250;q=1;g=-1;p=m"
-                               },
-                               {
-                                   "id":  "pop",
-                                   "label":  "流行",
-                                   "hint":  "欧美/华语流行", "label_en": "Pop", "hint_en": "Western/C-pop",
-                                   "gain":  -2.5,
-                                   "process":  "iir:type=lshelf;f=90;q=0.71;g=2.5;p=m,iir:type=hshelf;f=8000;q=0.71;g=1;p=m"
-                               },
-                               {
-                                   "id":  "soft",
-                                   "label":  "柔和",
-                                   "hint":  "老粤语/亮CD", "label_en": "Soft", "hint_en": "Old Canto/bright CDs",
-                                   "gain":  0,
-                                   "process":  "iir:type=hshelf;f=4000;q=0.71;g=-2.5;p=m"
-                               },
-                               {
-                                   "id":  "bright",
-                                   "label":  "明亮",
-                                   "hint":  "发闷老录音", "label_en": "Bright", "hint_en": "Dull old recordings",
-                                   "gain":  -1.5,
-                                   "process":  "iir:type=hshelf;f=6000;q=0.71;g=1.5;p=m"
-                               },
-                               {
-                                   "id":  "full",
-                                   "label":  "饱满",
-                                   "hint":  "单薄录音/早期CD", "label_en": "Full", "hint_en": "Thin early CDs",
-                                   "gain":  -1.5,
-                                   "process":  "iir:type=peak;f=250;q=0.7;g=1.5;p=m"
-                               },
-                               {
-                                   "id":  "mono",
-                                   "label":  "单声道",
-                                   "hint":  "老唱片", "label_en": "Mono", "hint_en": "Old records",
-                                   "mono":  true
-                               },
-                               {
-                                   "id":  "stereo",
-                                   "label":  "早期立体声",
-                                   "hint":  "60年代爵士", "label_en": "Early stereo", "hint_en": "60s jazz",
-                                   "crossmix":  0.25
-                               },
-                               {
-                                   "id":  "night",
-                                   "label":  "深夜",
-                                   "hint":  "耳机小声", "label_en": "Late night", "hint_en": "Quiet headphones",
-                                   "gain":  -3.0,
-                                   "process":  "iir:type=lshelf;f=100;q=0.71;g=3;p=m,iir:type=hshelf;f=10000;q=0.71;g=1.5;p=m"
-                               },
-                               {
-                                   "id":  "bass1",
-                                   "label":  "低频收敛轻",
-                                   "hint":  "低音发轰", "label_en": "Bass tame", "hint_en": "Boomy bass",
-                                   "gain":  0,
-                                   "process":  "iir:type=lshelf;f=80;q=0.71;g=-2;p=m"
-                               },
-                               {
-                                   "id":  "bass2",
-                                   "label":  "低频收敛强",
-                                   "hint":  "防扰邻", "label_en": "Bass tame+", "hint_en": "Spare the neighbours",
-                                   "gain":  0,
-                                   "process":  "iir:type=lshelf;f=80;q=0.71;g=-4;p=m"
-                               },
-                               {
-                                   "id":  "ess1",
-                                   "label":  "去齿音轻",
-                                   "hint":  "华语/粤语", "label_en": "De-ess", "hint_en": "Sibilant vocals",
-                                   "gain":  0,
-                                   "process":  "iir:type=peak;f=7000;q=2;g=-2;p=m"
-                               },
-                               {
-                                   "id":  "ess2",
-                                   "label":  "去齿音强",
-                                   "hint":  "齿音重", "label_en": "De-ess+", "hint_en": "Harsh sibilance",
-                                   "gain":  0,
-                                   "process":  "iir:type=peak;f=7000;q=2;g=-4;p=m"
-                               }
-                           ]
-           }
+  "port": 8765,
+  "pin": "",
+  "lan_only": true,
+  "hqplayer_exe": "",
+  "settings_dir": "",
+  "allow_power": true,
+  "eq_skip": [],
+  "eq_headphone": [],
+  "roon": true,
+  "roon_core": "",
+  "groups": []
 }

@@ -1,0 +1,2 @@
+serif-sc.woff is a subset (weight 600) of Noto Serif SC, (c) 2017-2023 Adobe (http://www.adobe.com/).
+It is licensed under the SIL Open Font License, Version 1.1, the same licence text as in Cinzel-OFL.txt.

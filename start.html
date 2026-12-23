@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HQP Remote</title><link rel="icon" href="icon.svg">
+<style>
+  @font-face { font-family:"HQP Cinzel"; src:url(font/cinzel.woff) format("woff"); font-weight:400 900; }
+  @font-face { font-family:"HQP Serif SC"; src:url(font/serif-sc.woff) format("woff"); font-weight:600; }
+  * { box-sizing:border-box; margin:0; }
+  body { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:28px; color:#23272C; font:16px/1.55 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; background:radial-gradient(circle at 50% 0,rgba(255,255,255,.9),transparent 70%),#F1F1EF; }
+  main { width:100%; max-width:980px; background:linear-gradient(180deg,#FDFDFC,#F9F9F7); border:1px solid rgba(128,137,147,.5); border-radius:8px; padding:36px 44px 30px; box-shadow:inset 0 1px 0 #fff,0 14px 40px -14px rgba(50,58,70,.22); position:relative; }
+  main::before { content:""; position:absolute; inset:6px; border:1px solid rgba(128,137,147,.25); border-radius:5px; pointer-events:none; }
+  h1, h2 { font-family:"HQP Cinzel","HQP Serif SC","Noto Serif SC","Songti SC",serif; font-weight:600; color:#454E59; }
+  h1 { font-size:30px; letter-spacing:.08em; text-align:center; }
+  .sub { text-align:center; color:#59616B; margin-top:4px; }
+  .rule { height:1px; margin:20px 0 26px; background:linear-gradient(90deg,transparent,#8D959E,transparent); }
+  .two { display:grid; grid-template-columns:300px 1fr; gap:44px; align-items:start; }
+  .qr { background:#fff; border:1px solid rgba(128,137,147,.5); border-radius:6px; padding:10px; line-height:0; } .qr svg { width:100%; height:auto; }
+  .url { text-align:center; font-weight:600; font-size:18px; margin-top:12px; overflow-wrap:anywhere; user-select:all; }
+  .oth { text-align:center; font-size:13.5px; color:#59616B; margin-top:8px; } .oth button { font:inherit; color:#2F5D8A; background:none; border:0; text-decoration:underline; cursor:pointer; padding:2px 4px; }
+  ol { list-style:none; padding:0; } li { display:grid; grid-template-columns:38px 1fr; gap:14px; padding:0 0 20px; }
+  li > i { font:600 19px/36px "HQP Cinzel",serif; width:36px; height:36px; text-align:center; border-radius:50%; color:#23272C; background:linear-gradient(135deg,#F1F3F5,#B9BFC6 55%,#8D959E); }
+  li b { display:block; font-size:17.5px; } li p { color:#4A515A; font-size:15px; }
+  .st { display:inline-block; margin-top:5px; font-size:14px; font-weight:600; color:#6B727B; } .st.ok { color:#3C6B4F; } .st.bad { color:#96611A; }
+  .st::before { content:"○ "; } .st.ok::before { content:"✓ "; } .st.bad::before { content:"! "; }
+  .foot { border-top:1px solid rgba(128,137,147,.35); padding-top:16px; font-size:14px; color:#59616B; display:flex; gap:10px 28px; flex-wrap:wrap; justify-content:space-between; }
+  .foot button { font:inherit; border:0; background:none; color:#2F5D8A; text-decoration:underline; cursor:pointer; }
+  @media (max-width:760px) { main { padding:26px 20px; } .two { grid-template-columns:1fr; gap:24px; } .left { max-width:300px; margin:0 auto; } }
+</style></head><body>
+<main>
+  <h1 id="h"></h1><div class="sub" id="sub"></div><div class="rule"></div>
+  <div class="two">
+    <div class="left"><div class="qr" id="qr"></div><div class="url" id="url"></div><div class="oth" id="oth"></div></div>
+    <ol id="ol"></ol>
+  </div>
+  <div class="foot"><span id="foot"></span><button id="lang"></button></div>
+</main>
+<script>
+const X = {
+  zh: { h:"HQP Remote 装好了", sub:"接下来用手机完成，大约一分钟", other:"打不开？试试另一个地址：", foot:"以后随 Windows 自动启动。想再看这一页，在电脑上打开 ", lang:"English", down:"连不上遥控服务。请重新运行 install.bat。",
+    s:[["用手机扫码", "手机和电脑要在同一个网络（同一个 WiFi）里，不要用访客网络。"], ["添加到主屏幕", "安卓：浏览器菜单 → 添加到主屏幕。iPhone：Safari 的分享按钮 → 添加到主屏幕。"], ["用 Roon 的话，启用一次", "Roon → 设置 → 扩展 → HQP Remote → 启用。不用 Roon 可以跳过。"], ["打开“音色 EQ”，点“加上 EQ”", "只需一次。会先备份你的配置，再重启 HQPlayer。"]],
+    phone:["等手机打开页面……", "手机已连上"], roon:["等 Roon 启用……", "Roon 已连接", "这份程序不带 Roon 功能"], hqp:["没找到 HQPlayer Desktop：请在 config.json 里填 hqplayer_exe，再运行一次 install.bat", "找到 HQPlayer"], prof:["HQPlayer 里还没有保存的配置：选 File → Export settings…，存到它打开的文件夹", "套配置"] },
+  en: { h:"HQP Remote is ready", sub:"Finish on your phone; it takes about a minute", other:"Doesn't open? Try another address:", foot:"It starts with Windows from now on. To see this page again, open on this PC: ", lang:"中文", down:"The remote service does not answer. Run install.bat again.",
+    s:[["Scan with your phone", "Phone and PC must be in the same network (the same Wi-Fi), not in a guest network."], ["Add it to the home screen", "Android: browser menu → Add to home screen. iPhone: Share button in Safari → Add to Home Screen."], ["Using Roon? Enable it once", "Roon → Settings → Extensions → HQP Remote → Enable. Skip this if you don't use Roon."], ["Open Tone EQ and tap Add EQ", "Only once. It backs up your profiles first, then restarts HQPlayer."]],
+    phone:["Waiting for the phone …", "Phone connected"], roon:["Waiting for Roon …", "Roon connected", "This copy comes without the Roon functions"], hqp:["HQPlayer Desktop not found: set hqplayer_exe in config.json, then run install.bat again", "HQPlayer found"], prof:["No saved profile in HQPlayer yet: choose File → Export settings… and save into the folder it opens", "profiles"] } };
+const $ = i => document.getElementById(i), want = new URLSearchParams(location.search).get("lang");
+let L = X[want] ? want : (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en", D = null, pick = 0, miss = 0;
+
+/* QR code: byte mode, error correction level M, versions 1 to 3 (up to 42 characters) */
+function qrCode(text, mask) {
+  const b = [...new TextEncoder().encode(text)], V = [[16, 10], [28, 16], [44, 26]], v = V.findIndex(x => b.length <= x[0] - 2) + 1;
+  if (!v) return null;
+  const [DN, EN] = V[v - 1], n = 17 + 4 * v, nib = [4, b.length >> 4, b.length & 15, ...b.flatMap(x => [x >> 4, x & 15]), 0], d = [];
+  for (let i = 0; i < nib.length; i += 2) d.push(nib[i] << 4 | nib[i + 1]);
+  for (let p = 236; d.length < DN; p ^= 236 ^ 17) d.push(p);
+  const ex = [], lg = []; for (let i = 0, x = 1; i < 255; i++) { ex[i] = x; lg[x] = i; x <<= 1; if (x > 255) x ^= 0x11d; }
+  const mul = (x, y) => x && y ? ex[(lg[x] + lg[y]) % 255] : 0;
+  let g = [1]; for (let i = 0; i < EN; i++) { const q = [...g, 0]; g.forEach((c, k) => q[k + 1] ^= mul(c, ex[i])); g = q; }
+  const r = [...d, ...Array(EN).fill(0)]; for (let i = 0; i < DN; i++) { const c = r[i]; if (c) g.forEach((x, k) => r[i + k] ^= mul(x, c)); }
+  const all = [...d, ...r.slice(DN)], M = Array.from({ length:n }, () => Array(n).fill(null));
+  const box = (y, x) => { for (let i = -1; i < 8; i++) for (let j = -1; j < 8; j++) if (y + i >= 0 && y + i < n && x + j >= 0 && x + j < n) { const m = Math.max(Math.abs(i - 3), Math.abs(j - 3)); M[y + i][x + j] = m !== 2 && m !== 4; } };
+  box(0, 0); box(0, n - 7); box(n - 7, 0);
+  if (v > 1) for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) M[n - 7 + i][n - 7 + j] = Math.max(Math.abs(i), Math.abs(j)) !== 1;
+  for (let i = 8; i < n - 8; i++) M[6][i] = M[i][6] = i % 2 === 0;
+  const form = (A, k) => { let f = k << 10; for (let i = 4; i >= 0; i--) if (f >> (i + 10) & 1) f ^= 0x537 << i; f = (k << 10 | f) ^ 0x5412;
+    for (let i = 0; i < 15; i++) { const t = !!(f >> i & 1); A[i < 6 ? i : i < 8 ? i + 1 : n - 15 + i][8] = t; A[8][i < 8 ? n - 1 - i : i < 9 ? 7 : 14 - i] = t; } A[n - 8][8] = true; };
+  form(M, 0); const fix = M.map(r => r.map(c => c !== null));
+  let k = 0; for (let x = n - 1, up = true; x > 0; x -= 2, up = !up) { if (x === 6) x--; for (let t = 0; t < n; t++) { const y = up ? n - 1 - t : t; for (const c of [x, x - 1]) if (!fix[y][c]) { M[y][c] = !!(all[k >> 3] >> (7 - (k & 7)) & 1); k++; } } }
+  const F = [(y, x) => (y + x) % 2, y => y % 2, (y, x) => x % 3, (y, x) => (y + x) % 3, (y, x) => ((y >> 1) + Math.floor(x / 3)) % 2, (y, x) => y * x % 2 + y * x % 3, (y, x) => (y * x % 2 + y * x % 3) % 2, (y, x) => ((y + x) % 2 + y * x % 3) % 2];
+  const make = m => { const A = M.map((r, y) => r.map((c, x) => fix[y][x] ? c : c !== !F[m](y, x))); form(A, m); return A; };
+  const cost = A => { let s = 0, dark = 0; const line = r => { let run = 1; for (let i = 1; i <= n; i++) { if (i < n && r[i] === r[i - 1]) run++; else { if (run > 4) s += run - 2; run = 1; } }
+      const t = r.map(c => c ? 1 : 0).join(""); for (let i = 0; i + 11 <= n; i++) { const w = t.slice(i, i + 11); if (w === "10111010000" || w === "00001011101") s += 40; } };
+    for (let i = 0; i < n; i++) { line(A[i]); line(A.map(r => r[i])); for (let j = 0; j < n; j++) { if (A[i][j]) dark++; if (i && j && A[i][j] === A[i - 1][j] && A[i][j] === A[i][j - 1] && A[i][j] === A[i - 1][j - 1]) s += 3; } }
+    return s + 10 * Math.floor(Math.abs(dark * 100 / n / n - 50) / 5); };
+  if (mask !== undefined) return make(mask);
+  return F.map((_, m) => make(m)).map(A => [cost(A), A]).reduce((a, c) => c[0] < a[0] ? c : a)[1];
+}
+
+function svg(A) { const n = A.length; let p = ""; A.forEach((r, y) => r.forEach((c, x) => { if (c) p += `M${x + 4} ${y + 4}h1v1h-1z`; })); return `<svg viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img"><rect width="100%" height="100%" fill="#fff"/><path d="${p}" fill="#15181c"/></svg>`; }
+function chip(cls, t) { const e = document.createElement("span"); e.className = "st " + cls; e.textContent = t; return e; }
+function draw() {
+  const T = X[L]; document.documentElement.lang = L === "zh" ? "zh-CN" : "en"; $("h").textContent = T.h; $("sub").textContent = D ? T.sub : miss > 2 ? T.down : ""; $("lang").textContent = T.lang; $("foot").textContent = T.foot + location.origin + "/start";
+  $("ol").replaceChildren(...T.s.map((s, i) => {
+    const li = document.createElement("li"), n = document.createElement("i"), b = document.createElement("b"), p = document.createElement("p"), d = document.createElement("div"); n.textContent = i + 1; b.textContent = s[0]; p.textContent = s[1]; d.append(b, p);
+    if (D && i === 0) d.append(chip(D.phone ? "ok" : "", T.phone[+D.phone]));
+    if (D && i === 2) d.append(chip(D.roon === 2 ? "ok" : "", T.roon[D.roon === 2 ? 1 : D.roon ? 0 : 2]));
+    if (D && i === 3) d.append(!D.hqplayer ? chip("bad", T.hqp[0]) : !D.profiles ? chip("bad", T.prof[0]) : chip("ok", `${T.hqp[1]} · ${D.profiles} ${T.prof[1]}`));
+    li.append(n, d); return li; }));
+  if (!D || !D.urls.length) return;
+  const u = D.urls[Math.min(pick, D.urls.length - 1)], A = qrCode(u);
+  if ($("url").textContent !== u) { $("url").textContent = u; $("qr").innerHTML = A ? svg(A) : ""; $("qr").hidden = !A; }
+  $("oth").replaceChildren(); if (D.urls.length > 1) $("oth").append(T.other, ...D.urls.filter(x => x !== u).map(x => { const b = document.createElement("button"); b.textContent = x.replace("http://", ""); b.onclick = () => { pick = D.urls.indexOf(x); draw(); }; return b; }));
+}
+async function poll() { try { const r = await fetch("api/start"); if (!r.ok) throw 0; const d = await r.json(), same = D && JSON.stringify(d) === JSON.stringify(D); D = d; miss = 0; if (!same) draw(); } catch (e) { if (++miss === 3) { D = null; draw(); } } setTimeout(poll, 2000); }
+$("lang").onclick = () => { L = L === "zh" ? "en" : "zh"; draw(); };
+draw(); poll();
+</script></body></html>

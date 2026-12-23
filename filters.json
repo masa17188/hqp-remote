@@ -1,0 +1,541 @@
+{
+ "version": "2026-12-23",
+ "hqplayer": "6.4.2",
+ "alias": {
+  "poly-sinc-shrt-lp": "poly-sinc-short-lp",
+  "poly-sinc-shrt-mp": "poly-sinc-short-mp"
+ },
+ "plans": [
+  {
+   "id": "even",
+   "n": ["均衡", "Balanced"],
+   "sub": ["瞬态、音色、空间", "Transients, timbre and space"],
+   "fit": ["各类音乐", "Any music"],
+   "f1": "poly-sinc-gauss-long",
+   "fn": "poly-sinc-gauss-hires-lp"
+  },
+  {
+   "id": "space",
+   "n": ["古典 · 空间", "Classical · Space"],
+   "sub": ["更长、更陡的滤波", "Longer, steeper filter"],
+   "fit": ["古典、爵士、蓝调", "Classical, jazz, blues"],
+   "f1": "poly-sinc-gauss-xla",
+   "fn": "poly-sinc-gauss-hires-lp"
+  },
+  {
+   "id": "punch",
+   "n": ["流行 · 冲击力", "Pop · Punch"],
+   "sub": ["侧重瞬态，无预振铃", "Focus on transients, no pre-ringing"],
+   "fit": ["流行、摇滚", "Pop, rock"],
+   "f1": "poly-sinc-xtr-short-mp",
+   "fn": "poly-sinc-gauss-hires-mp"
+  },
+  {
+   "id": "clean",
+   "n": ["修复录音", "Repair"],
+   "sub": ["修正录音转换误差", "Reduces A/D errors of the recording"],
+   "fit": ["各类音乐", "Any music"],
+   "f1": "poly-sinc-aclean-gauss",
+   "fn": "poly-sinc-aclean-gauss"
+  },
+  {
+   "id": "lossy",
+   "n": ["MP3 / MQA", "MP3 / MQA"],
+   "sub": ["清理有损压缩的高频", "Cleans up lossy treble"],
+   "fit": ["压缩过的音源", "Compressed sources"],
+   "f1": "poly-sinc-gauss-hires-lp",
+   "fn": "poly-sinc-gauss-hires-lp"
+  }
+ ],
+ "pcm_shaper": [
+  [16, "LNS15"],
+  [8, "NS5"],
+  [4, "NS9"],
+  [0, "TPDF"]
+ ],
+ "families": [
+  {
+   "id": "aclean",
+   "re": "^poly-sinc-aclean",
+   "name": ["自适应清理", "Adaptive clean-up"],
+   "tip": [
+    ["升频的同时，修正录音时“模拟转数字”留下的误差。会按音乐内容自动调整。", "修正误差和降低失真的能力最强，手册给 5 分。", "怀疑录音本身有问题，或首页的切趾次数很高时。"],
+    ["Repairs errors left by the analog-to-digital conversion of the recording while upsampling, adapting to the music.", "The strongest error correction and distortion reduction, 5/5 in the manual.", "When the recording itself seems flawed, or the apodizing count is high."]
+   ],
+   "v": [
+    ["gauss", "高斯", "Gaussian", "瞬态、音色、空间都照顾到，适合各类音乐", "Transients, timbre and space; for any music"],
+    ["ext2", "延展", "Extended", "侧重音色和空间，适合古典、爵士、蓝调", "Timbre and space; for classical, jazz and blues"],
+    ["xtr", "极陡", "Extreme", "切得最陡的一款", "The steepest of the three"]
+   ]
+  },
+  {
+   "id": "gauss",
+   "re": "^poly-sinc-gauss",
+   "name": ["高斯", "Gaussian"],
+   "tip": [
+    ["名字来自数学里的“高斯曲线”，形状像一口钟。它平滑地过渡，不急着一刀切断。", "时间和频率两边兼顾：鼓点利落，音色也完整。长的几款手册给 5 分。", "不知道选什么，就选它。"],
+    ["Named after the bell-shaped Gaussian curve: it fades out smoothly instead of cutting abruptly.", "Good in time and in frequency: clean attacks and complete timbre. The long ones score 5/5 in the manual.", "Not sure what to take? Take this."]
+   ],
+   "v": [
+    ["short", "短", "Short", "余波短，鼓点利落；但杂音滤得没那么干净", "Short ringing, clean attacks; filters less thoroughly"],
+    ["medium", "中", "Medium", "长短适中，两边都照顾", "In between, a bit of both"],
+    ["long", "长", "Long", "滤得更干净；余波长一些，计算也更重", "Filters more thoroughly; longer ringing and more computing"],
+    ["xla", "超长", "Extra long", "切得更陡、更干净，计算更重；偏古典类音乐", "Even steeper and cleaner, heavier to compute; leans to classical"],
+    ["xl", "超长（不切趾）", "Extra long (non-apodizing)", "和“超长”一样，但不能清理有问题的录音，只适合制作精良的", "Like extra long, but cannot clean up flawed recordings"],
+    ["hires", "高解析", "Hi-res", "专为 88.2k 以上的高解析音源设计，也适合 MP3 和 MQA", "Made for hi-res sources from 88.2k; also good for MP3 and MQA"],
+    ["halfband-s", "半带（短）", "Half-band (short)", "比“半带”更短，漏进的杂音也更多，只适合制作精良的录音", "Shorter, leaks more; only for well-made recordings"],
+    ["halfband", "半带", "Half-band", "边缘会漏进一点杂音，只适合制作精良的录音", "Leaks a little at the edge; only for well-made recordings"]
+   ]
+  },
+  {
+   "id": "ext",
+   "re": "^poly-sinc-ext",
+   "name": ["延展", "Extended"],
+   "tip": [
+    ["把高频尽量保留到最边缘，然后快速切断。“延展”指的就是高频延伸得更远。", "侧重音色：高频和泛音更完整。", "最在意乐器和人声的音色时。"],
+    ["Keeps the treble up to the very edge, then cuts it off quickly; that is what \"extended\" means.", "Focus on timbre: more complete treble and overtones.", "When the tone of instruments and voices matters most."]
+   ],
+   "v": [
+    ["", "初代", "First version", "第一代，滤得没有后来的干净", "First generation, filters less thoroughly"],
+    ["2-short", "短", "Short", "余波短，鼓点利落；但杂音滤得没那么干净", "Short ringing, clean attacks; filters less thoroughly"],
+    ["2-medium", "中", "Medium", "长短适中，两边都照顾", "In between, a bit of both"],
+    ["2", "常规", "Regular", "不长不短的基本款", "The basic length"],
+    ["2-long", "长", "Long", "滤得更干净；余波长一些，计算也更重", "Filters more thoroughly; longer ringing and more computing"],
+    ["2-xla", "超长", "Extra long", "切得更陡、更干净，计算更重；偏古典类音乐", "Even steeper and cleaner, heavier to compute; leans to classical"],
+    ["2-xl", "超长（不切趾）", "Extra long (non-apodizing)", "和“超长”一样，但不能清理有问题的录音，只适合制作精良的", "Like extra long, but cannot clean up flawed recordings"],
+    ["2-hires", "高解析", "Hi-res", "专为 88.2k 以上的高解析音源设计，也适合 MP3 和 MQA", "Made for hi-res sources from 88.2k; also good for MP3 and MQA"]
+   ]
+  },
+  {
+   "id": "xtr",
+   "re": "^poly-sinc-xtr",
+   "name": ["极陡", "Extreme"],
+   "tip": [
+    ["像用快刀切：该留的留下，不该有的切得最干净。", "侧重音色，手册给 5 分。切得越急，声音前后的余波通常也越多。", "常规版偏古典、爵士；短版偏流行、摇滚。"],
+    ["Like a sharp knife: keeps what belongs there and removes the rest most thoroughly.", "Focus on timbre, 5/5 in the manual. The steeper the cut, the more ringing there usually is.", "Regular for classical and jazz, short for pop and rock."]
+   ],
+   "v": [
+    ["short", "短", "Short", "余波比常规版短，鼓点更利落；滤得一样干净，手册同样给 5 分", "Shorter ringing than the regular one, cleaner attacks; filters just as well, also 5/5"],
+    ["", "常规", "Regular", "比短版长，只侧重音色；偏古典、爵士", "Longer than the short one, all about timbre; leans to classical and jazz"]
+   ]
+  },
+  {
+   "id": "std",
+   "re": "^poly-sinc(?=$|-short|-long)",
+   "name": ["标准", "Standard"],
+   "tip": [
+    ["HQPlayer 的基本款，没有特别的偏向。", "长度和相位的选择最全。保持相位偏空间感，无预振铃偏鼓点利落。", "想比较长短和相位有什么差别时。"],
+    ["HQPlayer's basic series without a special bias.", "Every length and phase. Linear phase leans to space, no pre-ringing to clean attacks.", "To compare what length and phase do."]
+   ],
+   "v": [
+    ["short", "短", "Short", "余波短，鼓点利落；但杂音滤得没那么干净", "Short ringing, clean attacks; filters less thoroughly"],
+    ["", "常规", "Regular", "不长不短的基本款", "The basic length"],
+    ["long", "长", "Long", "滤得更干净；余波长一些，计算也更重", "Filters more thoroughly; longer ringing and more computing"]
+   ]
+  },
+  {
+   "id": "hb",
+   "re": "^poly-sinc-hb",
+   "name": ["半带", "Half-band"],
+   "tip": [
+    ["切换点正好在频率的一半，所以叫“半带”。算起来省事，但边缘会漏进一点杂音。", "不能清理有问题的录音。", "只在录音制作非常精良时用，否则选高斯。"],
+    ["Its turning point is exactly half of the band. Simple to compute, but a little leaks through at the edge.", "Cannot clean up flawed recordings.", "Only for very well-made recordings; otherwise take Gaussian."]
+   ],
+   "v": [
+    ["xs", "极短", "Extra short", "最短，滤得最少，手册只给 2 分", "The shortest, filters least, 2/5 in the manual"],
+    ["s", "短", "Short", "余波短，偏流行、摇滚", "Short ringing, leans to pop and rock"],
+    ["m", "中", "Medium", "长短适中，适合各类音乐", "In between, for any music"],
+    ["l", "长", "Long", "滤得干净，偏古典、爵士", "Filters well, leans to classical and jazz"],
+    ["", "常规", "Regular", "切得陡，滤得干净，适合各类音乐", "Steep and clean, for any music"]
+   ]
+  },
+  {
+   "id": "sinc",
+   "re": "^sinc",
+   "name": ["sinc", "sinc"],
+   "tip": [
+    ["读作“辛克”，是数学上最理想的还原波形：理论上能完整还原录音，但要算无限多个点。这里用海量的点去接近它。", "切得非常陡，计算也重，第一次切换可能要等。前面几种其实也由它变化而来，只是更短、更省力。", "听古典、爵士，而且电脑够快时。优先选“百万阶”。"],
+    ["The mathematically ideal curve for restoring a recording; perfect in theory, but it needs endless points. These filters come close with a huge number of them.", "Very steep and heavy to compute; the first change may take a while. The other types are shorter, lighter relatives of it.", "For classical and jazz on a fast computer. Try the million-tap ones first."]
+   ],
+   "v": [
+    ["S", "自适应", "Adaptive", "升得越高，用的点越多；适合各类音乐", "More points the higher the upsampling; for any music"],
+    ["M", "百万阶", "Million taps", "固定用一百万个点", "Always one million points"],
+    ["Mx", "百万阶 · 固定时长", "Million taps, constant time", "也是百万级，但不管什么采样率，覆盖的时间都一样长", "Also about a million, but covering the same time at every rate"],
+    ["MG", "百万阶 · 高斯（不切趾）", "Million taps, Gaussian (non-apodizing)", "用高斯形状的百万点；不能清理有问题的录音", "A million points in Gaussian shape; cannot clean up flawed recordings"],
+    ["MGa", "百万阶 · 高斯", "Million taps, Gaussian", "用高斯形状的百万点，也能清理有问题的录音", "A million points in Gaussian shape; also cleans up flawed recordings"],
+    ["Ls", "L 短", "L short", "点数最少，算得快；手册给 2 分", "Fewest points, quick; 2/5"],
+    ["Lm", "L 中", "L medium", "点数中等；手册给 2 分", "Medium number of points; 2/5"],
+    ["Ll", "L 长", "L long", "点数多，偏古典；手册给 3 分", "Many points, leans to classical; 3/5"],
+    ["L", "L 极陡", "L extreme", "切得极陡，但滤得不算干净，手册给 3 分", "Extremely steep, but only average filtering, 3/5"],
+    ["Lh", "L 高衰减", "L high attenuation", "比“L 极陡”干净得多，算力只要约八分之一，手册给 4 分", "Much better than \"L extreme\" at about 1/8 of the load, 4/5"],
+    ["short", "短", "Short", "点数最少，算得快；手册给 2 分", "Fewest points, quick; 2/5"],
+    ["medium", "中", "Medium", "点数中等；手册给 2 分", "Medium number of points; 2/5"],
+    ["long", "长", "Long", "点数多，偏古典；手册给 3 分", "Many points, leans to classical; 3/5"],
+    ["long-h", "长 · 高衰减", "Long, high attenuation", "滤得最干净的一款 L，手册给 4 分", "The cleanest of the L series, 4/5"]
+   ]
+  },
+  {
+   "id": "other",
+   "re": "",
+   "name": ["其他", "Other"],
+   "tip": [
+    ["早期的、模拟味的和特殊用途的滤波器，彼此差别很大。", "每一个的特点看下面“版本”的说明。", "有特别需要时才用，平时选高斯。"],
+    ["Older, analog-like and special-purpose filters, all quite different.", "See the note under \"Version\" for each one.", "Only for special needs; normally take Gaussian."]
+   ],
+   "v": [
+    ["none", "不处理", "None", "不升频，只调整位数", "No upsampling, only the bit depth changes"],
+    ["IIR", "模拟味 IIR", "Analog-like IIR", "模仿模拟滤波器：声音前面没有余波，后面较长；适合流行、摇滚、爵士", "Like an analog filter: no pre-ringing, long post-ringing; for pop, rock and jazz"],
+    ["IIR2", "模拟味 IIR 2", "Analog-like IIR 2", "和上一代一样像模拟滤波器，频率更平直，手册给 4 分", "Analog-like as the first one, with a flatter response, 4/5"],
+    ["FIR", "传统 FIR", "Classic FIR", "普通解码器里最常见的那种；适合在音乐厅录的古典", "The most common kind inside DACs; for classical recorded in a hall"],
+    ["asymFIR", "非对称 FIR", "Asymmetric FIR", "声音前面的余波短、后面长；适合爵士、蓝调", "Shorter pre-ringing, longer post-ringing; for jazz and blues"],
+    ["minphaseFIR", "传统 FIR · 无预振铃", "Classic FIR, no pre-ringing", "声音前面没有余波；适合鼓点强的流行、摇滚、电子", "No pre-ringing; for pop, rock and electronic with strong beats"],
+    ["FFT", "砖墙 FFT", "Brick-wall FFT", "像一堵墙一样切断，指标好；鼓点强的音乐可能听到前面的余波", "Cuts like a wall, measures well; may ring before strong beats"],
+    ["ASRC", "异步转换", "Asynchronous", "能在任意采样率之间转换，计算很重，手册不推荐", "Converts between any rates, heavy, not recommended"],
+    ["poly-sinc-mqa/mp3", "MQA / MP3 专用", "For MQA / MP3", "清理 MP3、MQA 压缩时加进来的高频杂音，余波很短", "Cleans up the treble noise of MP3 and MQA, very short ringing"],
+    ["polynomial-1", "多项式 1（不推荐）", "Polynomial 1 (not recommended)", "几乎没有余波，但会漏进不少失真，手册不推荐", "Hardly any ringing, but much distortion leaks in; not recommended"],
+    ["polynomial-2", "多项式 2（不推荐）", "Polynomial 2 (not recommended)", "比 1 好一些，手册仍不推荐", "Somewhat better than 1, still not recommended"],
+    ["minringFIR", "最小振铃 FIR", "Minimum-ringing FIR", "尽量减少余波；滤波质量介于“多项式”和“标准 · 短”之间", "As little ringing as possible; quality between polynomial and standard short"],
+    ["closed-form-fast", "闭式 · 快速", "Closed form, fast", "算得更快，精度低一些，约 24 位", "Faster, less precise, about 24 bits"],
+    ["closed-form", "闭式", "Closed form", "用公式直接算出中间的点，点数很多", "Computes the points directly by formula, with many taps"],
+    ["closed-form-M", "闭式 · 百万阶", "Closed form, million taps", "公式法，用一百万个点", "By formula, one million points"],
+    ["closed-form-16M", "闭式 · 1600 万阶", "Closed form, 16 million taps", "公式法，用一千六百万个点", "By formula, 16 million points"]
+   ]
+  }
+ ],
+ "filters": {
+  "none": ["", 1, "", 0],
+  "IIR": ["", 2, "pop rock jazz blues", 1],
+  "IIR2": ["", 4, "pop rock jazz blues", 1],
+  "FIR": ["", 3, "classical", 1],
+  "asymFIR": ["", 3, "jazz blues", 1],
+  "minphaseFIR": ["", 3, "pop rock electronic", 1],
+  "FFT": ["", 4, "any", 1],
+  "ASRC": ["", 2, "", 0],
+  "poly-sinc-lp": ["s", 4, "classical", 0.5],
+  "poly-sinc-mp": ["t", 4, "jazz blues", 0.5],
+  "poly-sinc-short-lp": ["st", 3, "jazz blues electronic", 0.5],
+  "poly-sinc-short-mp": ["t", 3, "pop rock", 0.5],
+  "poly-sinc-long-lp": ["s", 4, "classical", 1],
+  "poly-sinc-long-ip": ["st", 4, "jazz blues electronic", 1],
+  "poly-sinc-long-mp": ["t", 4, "pop rock", 1],
+  "poly-sinc-hb": ["", 4, "any", 0],
+  "poly-sinc-hb-xs": ["", 2, "pop rock", 0],
+  "poly-sinc-hb-s": ["", 3, "pop rock", 0],
+  "poly-sinc-hb-m": ["", 3, "any", 0],
+  "poly-sinc-hb-l": ["", 4, "classical jazz blues", 0],
+  "poly-sinc-ext": ["", 3, "", 0.5],
+  "poly-sinc-ext2": ["m", 5, "any", 1],
+  "poly-sinc-ext2-short": ["m", 4, "pop rock", 0.5],
+  "poly-sinc-ext2-medium": ["m", 4, "any", 1],
+  "poly-sinc-ext2-long": ["m", 5, "any", 1],
+  "poly-sinc-ext2-xla": ["m", 5, "classical", 1],
+  "poly-sinc-ext2-xl": ["m", 5, "classical", 0],
+  "poly-sinc-ext2-hires-lp": ["m", 5, "any", 1],
+  "poly-sinc-ext2-hires-ip": ["m", 5, "any", 1],
+  "poly-sinc-ext2-hires-mp": ["m", 5, "any", 1],
+  "poly-sinc-mqa/mp3-lp": ["t", 4, "classical jazz blues", 1],
+  "poly-sinc-mqa/mp3-mp": ["t", 4, "pop rock", 1],
+  "poly-sinc-xtr-lp": ["m", 5, "classical", 0.5],
+  "poly-sinc-xtr-mp": ["m", 5, "jazz blues", 0.5],
+  "poly-sinc-xtr-short-lp": ["mt", 5, "electronic jazz blues pop rock", 1],
+  "poly-sinc-xtr-short-mp": ["mt", 5, "pop rock", 1],
+  "poly-sinc-gauss-short": ["t", 3, "electronic jazz blues pop rock", 0.5],
+  "poly-sinc-gauss-medium": ["tm", 4, "any", 1],
+  "poly-sinc-gauss-long": ["tms", 5, "any", 1],
+  "poly-sinc-gauss-xla": ["tms", 5, "classical jazz blues", 1],
+  "poly-sinc-gauss-xl": ["tms", 5, "classical jazz blues", 0],
+  "poly-sinc-gauss-hires-lp": ["tms", 5, "any", 1],
+  "poly-sinc-gauss-hires-ip": ["tms", 5, "any", 1],
+  "poly-sinc-gauss-hires-mp": ["tms", 5, "any", 1],
+  "poly-sinc-gauss-halfband": ["tms", 4, "any", 0],
+  "poly-sinc-gauss-halfband-s": ["tms", 3, "any", 0],
+  "poly-sinc-aclean-gauss": ["tms", 5, "any", 1],
+  "poly-sinc-aclean-ext2": ["ms", 5, "classical jazz blues", 1],
+  "poly-sinc-aclean-xtr": ["", 5, "", 1],
+  "polynomial-1": ["", 1, "", 0],
+  "polynomial-2": ["", 1, "", 0],
+  "minringFIR-lp": ["t", 2, "", 0],
+  "minringFIR-mp": ["t", 2, "", 0],
+  "closed-form": ["", 3, "", 0],
+  "closed-form-M": ["", 3, "", 0],
+  "closed-form-16M": ["", 3, "", 0],
+  "closed-form-fast": ["", 2, "", 0],
+  "sinc-S": ["sm", 4, "any", 1],
+  "sinc-M": ["sm", 4, "classical jazz blues", 1],
+  "sinc-Mx": ["sm", 4, "classical jazz blues", 1],
+  "sinc-MG": ["tms", 4, "classical jazz blues", 0],
+  "sinc-MGa": ["tms", 4, "classical jazz blues", 1],
+  "sinc-L": ["", 3, "classical", 0],
+  "sinc-Ll": ["", 3, "classical", 0],
+  "sinc-long": ["", 3, "classical", 0],
+  "sinc-Ls": ["", 2, "any", 0],
+  "sinc-short": ["", 2, "any", 0],
+  "sinc-Lm": ["", 2, "classical jazz blues", 0],
+  "sinc-medium": ["", 2, "classical jazz blues", 0],
+  "sinc-Lh": ["", 4, "classical jazz blues", 0],
+  "sinc-long-h": ["", 4, "classical jazz blues", 0]
+ },
+ "shapers": {
+  "DSD5": {
+   "n": ["5 阶 · 固定式", "5th order · Fixed"],
+   "min": 0,
+   "d": ["早期版本", "Earlier generation"]
+  },
+  "DSD5v2": {
+   "n": ["5 阶 · 固定式 2", "5th order · Fixed 2"],
+   "min": 0,
+   "d": ["早期版本", "Earlier generation"],
+   "up": [256, "DSD5v2 256+fs"]
+  },
+  "DSD5v2 256+fs": {
+   "n": ["5 阶 · 固定式 2", "5th order · Fixed 2"],
+   "min": 256,
+   "d": ["早期版本", "Earlier generation"],
+   "down": "DSD5v2"
+  },
+  "DSD5EC": {
+   "n": ["5 阶 · 固定式 · 增强", "5th order · Fixed, enhanced"],
+   "min": 0,
+   "d": ["第 4 代", "4th generation"]
+  },
+  "ASDM5": {
+   "n": ["5 阶 · 自适应", "5th order · Adaptive"],
+   "min": 0,
+   "d": ["早期版本", "Earlier generation"]
+  },
+  "ASDM5EC": {
+   "n": ["5 阶 · 增强版", "5th order · Enhanced"],
+   "min": 0,
+   "d": ["第 4 代", "4th generation"]
+  },
+  "ASDM5ECv2": {
+   "n": ["5 阶 · 增强版 2", "5th order · Enhanced 2"],
+   "min": 0,
+   "d": ["第 5 代，小幅改进", "5th generation, minor improvements"]
+  },
+  "ASDM5ECv3": {
+   "n": ["5 阶 · 增强版 3", "5th order · Enhanced 3"],
+   "min": 0,
+   "d": ["第 6 代，小幅改进", "6th generation, minor improvements"]
+  },
+  "ASDM5EC-ul": {
+   "n": ["5 阶 · 超轻量", "5th order · Ultralight"],
+   "min": 0,
+   "d": ["最省算力", "Lightest load"],
+   "up": [512, "ASDM5EC-ul 512+fs"]
+  },
+  "ASDM5EC-ul 512+fs": {
+   "n": ["5 阶 · 超轻量", "5th order · Ultralight"],
+   "min": 512,
+   "d": ["最省算力", "Lightest load"],
+   "down": "ASDM5EC-ul"
+  },
+  "ASDM5EC-light": {
+   "n": ["5 阶 · 轻量版", "5th order · Light"],
+   "min": 0,
+   "d": ["省算力", "Light load"],
+   "up": [512, "ASDM5EC-light 512+fs"]
+  },
+  "ASDM5EC-light 512+fs": {
+   "n": ["5 阶 · 轻量版", "5th order · Light"],
+   "min": 512,
+   "d": ["省算力", "Light load"],
+   "down": "ASDM5EC-light"
+  },
+  "ASDM5EC-fast": {
+   "n": ["5 阶 · 快速版", "5th order · Fast"],
+   "min": 0,
+   "d": ["瞬态优化，算力适中", "Transient and load optimized"],
+   "up": [512, "ASDM5EC-fast 512+fs"]
+  },
+  "ASDM5EC-fast 512+fs": {
+   "n": ["5 阶 · 快速版", "5th order · Fast"],
+   "min": 512,
+   "d": ["瞬态优化，算力适中", "Transient and load optimized"],
+   "down": "ASDM5EC-fast"
+  },
+  "ASDM5EC-super": {
+   "n": ["5 阶 · 旗舰版", "5th order · Super"],
+   "min": 0,
+   "d": ["同系列里最讲究的一版", "The most elaborate of its series"],
+   "up": [512, "ASDM5EC-super 512+fs"]
+  },
+  "ASDM5EC-super 512+fs": {
+   "n": ["5 阶 · 旗舰版", "5th order · Super"],
+   "min": 512,
+   "d": ["同系列里最讲究的一版", "The most elaborate of its series"],
+   "down": "ASDM5EC-super"
+  },
+  "AHM5EC4B": {
+   "n": ["5 阶 · 4 比特混合", "5th order · 4-bit hybrid"],
+   "min": 1024,
+   "d": ["第 8 代；适合能原样转换 DSD 的解码器", "8th generation; for bit-perfect converters"],
+   "down": "ASDM5EC-fast 512+fs"
+  },
+  "AHM5EC8B": {
+   "n": ["5 阶 · 8 比特混合", "5th order · 8-bit hybrid"],
+   "min": 1024,
+   "d": ["第 8 代；高解析带宽更宽", "8th generation; wide flat bandwidth"],
+   "down": "ASDM5EC-fast 512+fs"
+  },
+  "DSD7": {
+   "n": ["7 阶 · 固定式", "7th order · Fixed"],
+   "min": 0,
+   "d": ["早期版本", "Earlier generation"],
+   "up": [256, "DSD7 256+fs"]
+  },
+  "DSD7 256+fs": {
+   "n": ["7 阶 · 固定式", "7th order · Fixed"],
+   "min": 256,
+   "d": ["早期版本", "Earlier generation"],
+   "down": "DSD7"
+  },
+  "ASDM7": {
+   "n": ["7 阶 · 自适应", "7th order · Adaptive"],
+   "min": 0,
+   "d": ["早期版本", "Earlier generation"]
+  },
+  "ASDM7EC": {
+   "n": ["7 阶 · 增强版", "7th order · Enhanced"],
+   "min": 0,
+   "d": ["第 4 代", "4th generation"]
+  },
+  "ASDM7ECv2": {
+   "n": ["7 阶 · 增强版 2", "7th order · Enhanced 2"],
+   "min": 0,
+   "d": ["第 5 代，小幅改进", "5th generation, minor improvements"]
+  },
+  "ASDM7ECv3": {
+   "n": ["7 阶 · 增强版 3", "7th order · Enhanced 3"],
+   "min": 0,
+   "d": ["第 6 代，小幅改进", "6th generation, minor improvements"]
+  },
+  "ASDM7EC-ul": {
+   "n": ["7 阶 · 超轻量", "7th order · Ultralight"],
+   "min": 0,
+   "d": ["最省算力", "Lightest load"],
+   "up": [512, "ASDM7EC-ul 512+fs"]
+  },
+  "ASDM7EC-ul 512+fs": {
+   "n": ["7 阶 · 超轻量", "7th order · Ultralight"],
+   "min": 512,
+   "d": ["最省算力", "Lightest load"],
+   "down": "ASDM7EC-ul"
+  },
+  "ASDM7EC-light": {
+   "n": ["7 阶 · 轻量版", "7th order · Light"],
+   "min": 0,
+   "d": ["省算力", "Light load"],
+   "up": [512, "ASDM7EC-light 512+fs"]
+  },
+  "ASDM7EC-light 512+fs": {
+   "n": ["7 阶 · 轻量版", "7th order · Light"],
+   "min": 512,
+   "d": ["省算力", "Light load"],
+   "down": "ASDM7EC-light"
+  },
+  "ASDM7EC-fast": {
+   "n": ["7 阶 · 快速版", "7th order · Fast"],
+   "min": 0,
+   "d": ["瞬态优化，算力适中", "Transient and load optimized"],
+   "up": [512, "ASDM7EC-fast 512+fs"]
+  },
+  "ASDM7EC-fast 512+fs": {
+   "n": ["7 阶 · 快速版", "7th order · Fast"],
+   "min": 512,
+   "d": ["瞬态优化，算力适中", "Transient and load optimized"],
+   "down": "ASDM7EC-fast"
+  },
+  "ASDM7EC-super": {
+   "n": ["7 阶 · 旗舰版", "7th order · Super"],
+   "min": 0,
+   "d": ["同系列里最讲究的一版", "The most elaborate of its series"],
+   "up": [512, "ASDM7EC-super 512+fs"]
+  },
+  "ASDM7EC-super 512+fs": {
+   "n": ["7 阶 · 旗舰版", "7th order · Super"],
+   "min": 512,
+   "d": ["同系列里最讲究的一版", "The most elaborate of its series"],
+   "down": "ASDM7EC-super"
+  },
+  "AHM7EC4B": {
+   "n": ["7 阶 · 4 比特混合", "7th order · 4-bit hybrid"],
+   "min": 1024,
+   "d": ["第 8 代；适合能原样转换 DSD 的解码器", "8th generation; for bit-perfect converters"],
+   "down": "ASDM7EC-fast 512+fs"
+  },
+  "AHM7EC8B": {
+   "n": ["7 阶 · 8 比特混合", "7th order · 8-bit hybrid"],
+   "min": 1024,
+   "d": ["第 8 代；高解析带宽更宽", "8th generation; wide flat bandwidth"],
+   "down": "ASDM7EC-fast 512+fs"
+  },
+  "AMSDM7 512+fs": {
+   "n": ["7 阶 · 伪多比特", "7th order · Pseudo multi-bit"],
+   "min": 512,
+   "d": ["特殊结构，第 3 代", "Special design, 3rd generation"],
+   "down": "ASDM7"
+  },
+  "AMSDM7EC 512+fs": {
+   "n": ["7 阶 · 伪多比特增强", "7th order · Pseudo multi-bit, enhanced"],
+   "min": 512,
+   "d": ["特殊结构，第 4 代", "Special design, 4th generation"],
+   "down": "ASDM7EC"
+  },
+  "none": {
+   "n": ["不处理", "None"],
+   "min": 0,
+   "d": ["只做取整，不推荐", "Rounding only, not recommended"]
+  },
+  "NS1": {
+   "n": ["1 阶整形", "1st-order shaping"],
+   "min": 4,
+   "d": ["主要用于 176.4/192k", "Mostly for 176.4/192k"]
+  },
+  "NS4": {
+   "n": ["4 阶整形", "4th-order shaping"],
+   "min": 2,
+   "d": ["88.2k 以上都可用", "For 88.2k and above"]
+  },
+  "NS5": {
+   "n": ["5 阶整形", "5th-order shaping"],
+   "min": 4,
+   "d": ["为 352.8k～768k 设计", "Made for 352.8k to 768k"],
+   "best": [8, 16]
+  },
+  "NS9": {
+   "n": ["9 阶整形", "9th-order shaping"],
+   "min": 4,
+   "d": ["为 176.4/192k 设计", "Made for 176.4/192k"],
+   "best": [4]
+  },
+  "LNS15": {
+   "n": ["15 阶平滑整形", "15th-order smooth shaping"],
+   "min": 8,
+   "d": ["为 705.6/768k 设计，手册推荐", "Made for 705.6/768k, recommended there"],
+   "best": [16]
+  },
+  "RPDF": {
+   "n": ["RPDF 抖动", "RPDF dither"],
+   "min": 0,
+   "d": ["计算很轻", "Very light load"]
+  },
+  "TPDF": {
+   "n": ["TPDF 抖动", "TPDF dither"],
+   "min": 0,
+   "d": ["业界标准，任何采样率都可用", "Industry standard, for any rate"],
+   "best": [1]
+  },
+  "Gauss1": {
+   "n": ["高斯抖动", "Gaussian dither"],
+   "min": 0,
+   "d": ["适合 96k 以下", "For 96k and below"],
+   "best": [1, 2]
+  },
+  "shaped": {
+   "n": ["整形抖动", "Shaped dither"],
+   "min": 2,
+   "d": ["适合 88.2k 以上", "For 88.2k and above"]
+  }
+ }
+}
