@@ -2100,7 +2100,7 @@ def my_plans() -> list:
     return [x for x in p if isinstance(x, dict) and x.get("name")] if isinstance(p, list) else []
 
 
-FILTERS_URL = "https://raw.githubusercontent.com/masa17188/hqp-remote/main/filters.json"
+FILTERS_URL = "https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/filters.json"
 
 
 def filters_update() -> dict:

@@ -1,14 +1,14 @@
 # HQP Remote · HQPlayer 手机遥控器
 
-[English](https://github.com/masa17188/hqp-remote/blob/main/README.md) · **中文**
+[English](https://github.com/masa17188/hqplayer-remote/blob/main/README.md) · **中文**
 
 非官方的 **HQPlayer 手机遥控器**：切换系统和卷积、按听感选滤波器、调音色、盲听对比、浏览 **Roon** 曲库、关电脑。手机用浏览器打开就行，控制 Windows 电脑上的 **HQPlayer Desktop**；安卓 App 可装可不装。
 
-**[下载](https://github.com/masa17188/hqp-remote/releases/latest)** · **[带截图的说明书（PDF）](https://github.com/masa17188/hqp-remote/blob/main/docs/HQP-Remote-Manual-v1.1.0-EN-ZH.pdf)**（中文从第 31 页开始）
+**[下载](https://github.com/masa17188/hqplayer-remote/releases/latest)** · **[带截图的说明书（PDF）](https://github.com/masa17188/hqplayer-remote/blob/main/docs/HQP-Remote-Manual-v1.1.0-EN-ZH.pdf)**（中文从第 31 页开始）
 
-![HQP Remote：播放界面、切换卷积、Roon 曲库](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/zh/1-play.jpg)
+![HQP Remote：播放界面、切换卷积、Roon 曲库](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/zh/1-play.jpg)
 
-版本 1.1.0 · 作者 [Marcus17](https://github.com/masa17188)，多伦多 · [MIT 许可](https://github.com/masa17188/hqp-remote/blob/main/LICENSE)；部分数据文件有各自的许可，见[致谢和许可](#致谢和许可)
+版本 1.1.0 · 作者 [Marcus17](https://github.com/masa17188)，多伦多 · [MIT 许可](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE)；部分数据文件有各自的许可，见[致谢和许可](#致谢和许可)
 
 > 非官方软件，与 Signalyst、Roon Labs 及文中提到的其他公司没有关系。名称和商标归各自所有者。
 
@@ -26,13 +26,13 @@
 
 ## 截图
 
-![播放设置：DSD 倍率、听感方案、滤波微调和实测速度](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/zh/2-filters.jpg)
+![播放设置：DSD 倍率、听感方案、滤波微调和实测速度](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/zh/2-filters.jpg)
 
-![音色 EQ 预设、大师曲线和耳机库](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/zh/3-tone.jpg)
+![音色 EQ 预设、大师曲线和耳机库](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/zh/3-tone.jpg)
 
-![传奇之耳、空间音效、录音修复和聆听方式](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/zh/4-ears.jpg)
+![传奇之耳、空间音效、录音修复和聆听方式](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/zh/4-ears.jpg)
 
-![A/B、盲听、ABX 和电脑电源](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/zh/5-compare.jpg)
+![A/B、盲听、ABX 和电脑电源](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/zh/5-compare.jpg)
 
 ## 需要什么
 | | |
@@ -45,11 +45,11 @@
 下载包自带 Python 和 Node.js，不用另外安装。
 
 ## 安装
-1. 从 [Releases](https://github.com/masa17188/hqp-remote/releases/latest) 下载 **HQP-Remote-v1.1.0.zip**，解压到固定位置，比如 `D:\HQP-Remote`。
+1. 从 [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) 下载 **HQP-Remote-v1.1.0.zip**，解压到固定位置，比如 `D:\HQP-Remote`。
 2. 双击 **install.bat**，Windows 询问时点**是**，这样手机才能连上（只允许家里的网络）。服务会马上启动，以后也随 Windows 启动。
 3. **用手机扫描**浏览器里自动打开的二维码，再把页面添加到主屏幕。
 
-![三步装好](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/zh/0-install.jpg)
+![三步装好](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/zh/0-install.jpg)
 
 装好以后，各做一次：
 - HQPlayer 里至少要有一套保存的配置：**File → Export settings…**，存到它打开的 `cfgs` 文件夹。
@@ -121,7 +121,7 @@ Releases 里的 `HQPRemote-v1.0.1.apk` 显示同样的页面，并加上网页�
 
 ## 致谢和许可
 - 程序：MIT，© Marcus17。
-- `spatial/`：人工头和控制室的测量数据，来自约克大学（Apache 2.0）、Meta Reality Labs 和柏林工业大学（CC BY 4.0）、科隆工业大学（CC BY-SA 3.0，改动后的文件沿用同一许可）以及 MIT。详见 [spatial/CREDITS.txt](https://github.com/masa17188/hqp-remote/blob/main/spatial/CREDITS.txt)。
+- `spatial/`：人工头和控制室的测量数据，来自约克大学（Apache 2.0）、Meta Reality Labs 和柏林工业大学（CC BY 4.0）、科隆工业大学（CC BY-SA 3.0，改动后的文件沿用同一许可）以及 MIT。详见 [spatial/CREDITS.txt](https://github.com/masa17188/hqplayer-remote/blob/main/spatial/CREDITS.txt)。
 - 耳机 EQ：[OPRA](https://github.com/opra-project/OPRA)，CC BY-SA 4.0，第一次打开耳机列表时下载。
 - `fonts/`：许可见该文件夹（SIL Open Font License）。
 - `roon-ext/`：使用 Roon Labs 的 Roon API 组件（Apache 2.0），以及它们依赖的 `ws` 和 `node-uuid`（MIT）。

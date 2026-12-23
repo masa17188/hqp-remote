@@ -81,7 +81,7 @@ $s.Save()
 Say '[3/4] Starts with Windows' '[3/4] 已设为随 Windows 启动' 'Green'
 Start-Process -FilePath $pyw -ArgumentList '-I', "`"$server`"" -WorkingDirectory $here
 $up = $false; foreach ($i in 1..40) { if ((Get-Ping).app -eq 'hqp-remote') { $up = $true; break }; Start-Sleep -Milliseconds 500 }
-if (-not $up) { Stop-Here "The service did not start. Please report this with the file hqp-remote.log: https://github.com/masa17188/hqp-remote/issues" "服务没有启动。请把 hqp-remote.log 这个文件发到：https://github.com/masa17188/hqp-remote/issues" }
+if (-not $up) { Stop-Here "The service did not start. Please report this with the file hqp-remote.log: https://github.com/masa17188/hqplayer-remote/issues" "服务没有启动。请把 hqp-remote.log 这个文件发到：https://github.com/masa17188/hqplayer-remote/issues" }
 Say '[4/4] Running' '[4/4] 已启动' 'Green'
 
 # 6. the page with the QR code

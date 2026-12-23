@@ -62,7 +62,7 @@ const roon = new RoonApi({
   display_version: "1.0",
   publisher: "Marcus17",
   email: "none@example.invalid",
-  website: "https://github.com/masa17188/hqp-remote",
+  website: "https://github.com/masa17188/hqplayer-remote",
   log_level: "none",                                          // stdout is the data channel
   get_persisted_state: () => { try { return JSON.parse(fs.readFileSync(STATE, "utf8")) || {}; } catch (e) { return {}; } },
   set_persisted_state: s => { try { fs.writeFileSync(STATE, JSON.stringify(s)); } catch (e) { console.error(String(e)); } },

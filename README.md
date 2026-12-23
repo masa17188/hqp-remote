@@ -1,14 +1,14 @@
 # HQP Remote · Maestro Console for HQPlayer
 
-**English** · [中文](https://github.com/masa17188/hqp-remote/blob/main/README.zh-CN.md)
+**English** · [中文](https://github.com/masa17188/hqplayer-remote/blob/main/README.zh-CN.md)
 
 An unofficial **HQPlayer remote control** for your phone. Switch systems and convolutions, choose filters by how they sound, shape the tone, compare in a blind test, browse **Roon** and switch the PC off. It runs in the phone's browser and controls **HQPlayer Desktop** on Windows; nothing has to be installed on the phone. An Android app is optional.
 
-**[Download](https://github.com/masa17188/hqp-remote/releases/latest)** · **[Manual with screenshots (PDF)](https://github.com/masa17188/hqp-remote/blob/main/docs/HQP-Remote-Manual-v1.1.0-EN-ZH.pdf)**
+**[Download](https://github.com/masa17188/hqplayer-remote/releases/latest)** · **[Manual with screenshots (PDF)](https://github.com/masa17188/hqplayer-remote/blob/main/docs/HQP-Remote-Manual-v1.1.0-EN-ZH.pdf)**
 
-![HQP Remote: now playing, convolution switching and the Roon library](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/en/1-play.jpg)
+![HQP Remote: now playing, convolution switching and the Roon library](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/1-play.jpg)
 
-Version 1.1.0 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqp-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
+Version 1.1.0 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
 
 > Not affiliated with Signalyst, Roon Labs or any other company named here. All names and trademarks belong to their owners.
 
@@ -26,13 +26,13 @@ Version 1.1.0 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT li
 
 ## Screenshots
 
-![HQPlayer filter and modulator settings: DSD rate, listening plans, filter fine-tuning with measured speed](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/en/2-filters.jpg)
+![HQPlayer filter and modulator settings: DSD rate, listening plans, filter fine-tuning with measured speed](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/2-filters.jpg)
 
-![Tone EQ presets, Master Curve and the headphone EQ library](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/en/3-tone.jpg)
+![Tone EQ presets, Master Curve and the headphone EQ library](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/3-tone.jpg)
 
-![Legendary Ears, space effects, recording fixes and listening style](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/en/4-ears.jpg)
+![Legendary Ears, space effects, recording fixes and listening style](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/4-ears.jpg)
 
-![A/B, blind and ABX tests, and PC power](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/en/5-compare.jpg)
+![A/B, blind and ABX tests, and PC power](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/5-compare.jpg)
 
 ## Requirements
 | | |
@@ -45,11 +45,11 @@ Version 1.1.0 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT li
 Python and Node.js come with the download; nothing else has to be installed.
 
 ## Install
-1. Download **HQP-Remote-v1.1.0.zip** from [Releases](https://github.com/masa17188/hqp-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
+1. Download **HQP-Remote-v1.1.0.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
 2. Double-click **install.bat** and choose **Yes** when Windows asks. That lets your phone connect, in your home network only. The service starts, and from now on it starts with Windows.
 3. **Scan the QR code** that opens in the browser with your phone, then add the page to the home screen.
 
-![Installation in three steps](https://raw.githubusercontent.com/masa17188/hqp-remote/main/docs/screenshots/en/0-install.jpg)
+![Installation in three steps](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/0-install.jpg)
 
 Once after that:
 - HQPlayer needs at least one saved profile: **File → Export settings…**, into the `cfgs` folder it opens.
