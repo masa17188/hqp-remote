@@ -64,6 +64,10 @@
 
 **升级**：先双击 uninstall.bat（只是停止程序，你的设置会保留），把新版解压覆盖旧文件夹，再双击 install.bat。1.0.x 时写在 `config.json` 的 `"eq"` 里的预设不再使用，由新的内置预设代替。
 
+完整的安装说明，一页看完（A4，可以打印）：
+
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/install-guide-zh.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/install-guide-zh.jpg" width="70%" alt="HQP Remote 安装说明，一页看完：三步安装、HQPlayer 和 Roon 里各做一次的设置、模拟味工坊、升级"></a>
+
 **用 git 克隆的**：需要自己安装 Python 3.8 或更高版本（[python.org](https://www.python.org/downloads/)）。想用 Roon 功能，还要装 [Node.js](https://nodejs.org)，并在 `roon-ext` 里运行 `npm install`。
 
 ## 模拟味工坊：VST 动态效果

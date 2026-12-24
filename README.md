@@ -64,6 +64,10 @@ If Windows warns about an unknown publisher (the program is not signed): **Run**
 
 **Updating**: double-click uninstall.bat (it stops the program, your settings stay), unpack the new version over the old folder and double-click install.bat. Presets that you defined under `"eq"` in `config.json` for 1.0.x are no longer used; the built-in ones replace them.
 
+The whole installation on one page (A4, also for printing):
+
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/install-guide-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/install-guide-en.jpg" width="70%" alt="Installation guide for HQP Remote on one page: three steps, what to do once in HQPlayer and Roon, Analog Workshop, updating"></a>
+
 **From a git clone**: you need Python 3.8 or newer from [python.org](https://www.python.org/downloads/). For the Roon functions also [Node.js](https://nodejs.org), and `npm install` in `roon-ext`.
 
 ## Analog Workshop: live VST effects
