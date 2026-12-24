@@ -41,13 +41,20 @@ function Find-Python {
     }
 }
 $pyw = Find-Python
-if (-not $pyw) { Stop-Here 'Python is missing. Use HQP-Remote-v1.1.0.zip from the Releases page (it brings its own), or install Python 3.8 or newer from python.org.' '缺少 Python。请用 Releases 页面里的 HQP-Remote-v1.1.0.zip（自带 Python），或者从 python.org 安装 3.8 以上的版本。' }
+if (-not $pyw) { Stop-Here 'Python is missing. Use HQP-Remote-v1.2.0.zip from the Releases page (it brings its own), or install Python 3.8 or newer from python.org.' '缺少 Python。请用 Releases 页面里的 HQP-Remote-v1.2.0.zip（自带 Python），或者从 python.org 安装 3.8 以上的版本。' }
 Say '[1/4] Program files are complete' '[1/4] 程序文件完整' 'Green'
 
 # 3. an older copy that is still running
 function Stop-Copy($id) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue; Wait-Process -Id $id -Timeout 5 -ErrorAction SilentlyContinue }
 Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" |
     Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($server, [StringComparison]::OrdinalIgnoreCase) -ge 0 } | ForEach-Object { Stop-Copy $_.ProcessId }
+# the Analog Workshop of a copy: programs of its own (folder vst)
+function Stop-Workshop($dir) {
+    $v = Join-Path $dir 'vst\'
+    Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($v, [StringComparison]::OrdinalIgnoreCase) -ge 0 } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Wait-Process -Id $_.ProcessId -Timeout 5 -ErrorAction SilentlyContinue }
+}
+Stop-Workshop $here
 function Get-Ping { try { (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$port/api/ping" -TimeoutSec 3).Content | ConvertFrom-Json } catch {} }
 $busy = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($busy) {
@@ -56,6 +63,7 @@ if ($busy) {
         $old = if ($p.CommandLine -match '([A-Za-z]:\\[^"]*)\\server\.py') { $Matches[1] } else { $p.CommandLine }
         Say "      An older copy was running and is stopped now. Your settings are still in its folder: $old" "      已停止正在运行的旧版本。原来的设置还在它的文件夹里：$old" 'Yellow'
         Stop-Copy $p.ProcessId
+        if ($p.CommandLine -match '([A-Za-z]:\\[^"]*)\\server\.py') { Stop-Workshop $Matches[1] }
     } else { Stop-Here "Port $port is used by another program ($($p.Name)). Write another number for `"port`" in config.json, e.g. 8770, and run install.bat again." "端口 $port 被别的程序占用（$($p.Name)）。请在 config.json 里把 port 改成别的数字，比如 8770，再运行一次 install.bat。" }
 }
 

@@ -10,6 +10,7 @@ Not affiliated with Signalyst. HQPlayer is a trademark of Signalyst.
 """
 from __future__ import annotations
 
+import importlib.util
 import collections
 import ctypes
 import hmac
@@ -33,7 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import quoteattr
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(HERE, "config.json")
 STATE_FILE = os.path.join(HERE, "last_profile.json")
@@ -46,6 +47,9 @@ DEFAULTS = {
     "hqplayer_exe": "",      # empty = auto-detect
     "settings_dir": "",      # empty = %LOCALAPPDATA%\\HQPlayer
     "control_port": 4321,    # HQPlayer control port
+    "vst_port": 8771,        # Analog Workshop, on this computer only
+    "vst3_folder": "",       # empty = C:\\Program Files\\Common Files\\VST3
+    "vst_roon": "",          # address of the Roon Server, only if it is not found by itself
     "groups": [],            # empty = group automatically by the first part of the name
     "eq_skip": [],           # matrix profiles that get no EQ (e.g. one for measurements)
     "eq_headphone": [],      # matrix profiles with a convolution that are for headphones all the same
@@ -1055,7 +1059,7 @@ def _down_status(detail: str, running: bool) -> dict:
             "profiles": names, "active": guess_active(names) or load_last(),
             "dac_wait": _DAC_WAIT["active"], "engine_error": _LAST_ENGINE_ERR[0],
             "toggles": {g["prefix"]: wanted_step(g) for g in CFG["groups"] if group_steps(g)},
-            "eq": eq_state(None),
+            "eq": eq_state(None), "vst": vst_brief(),
             "pending": power_pending(), "sleep_failed": sleep_failed(),
             "starting": SWITCH_LOCK.locked(),
             # running but not answering: usually stuck on an error window (e.g. its DAC is off)
@@ -1137,7 +1141,7 @@ def status() -> dict:
         "groups": CFG["groups"],
         "systems": systems(),
         "bridges": bridges(),
-        "power": bool(CFG["allow_power"]),
+        "power": bool(CFG["allow_power"]), "vst": vst_brief(),
         "toggles": {g["prefix"]: wanted_step(g) for g in CFG["groups"] if group_steps(g)},
         "pending": power_pending(),
         "sleep_failed": sleep_failed(),
@@ -1296,6 +1300,7 @@ def _output_loop():
 # ---------------------------------------------------------------- bridges (NAA) online check
 
 _BRIDGES = {}
+_BRIDGE = {"asked": -1e9, "wake": threading.Event(), "done": threading.Event()}
 
 
 def _bridge_hosts():
@@ -1311,14 +1316,28 @@ def _check(host: str) -> bool:
 
 
 def _bridge_loop():
+    """Every check makes the bridge start two small programs and write six log lines,
+    so ask only while somebody has the page open."""
     while True:
+        if time.monotonic() - _BRIDGE["asked"] > 30:
+            _BRIDGE["wake"].clear()
+            _BRIDGES.clear()                   # old news by the time the page comes back
+            _BRIDGE["done"].clear()
+            if time.monotonic() - _BRIDGE["asked"] > 30:
+                _BRIDGE["wake"].wait()
         for h in _bridge_hosts():
             _BRIDGES[h] = _check(h)
+        _BRIDGE["done"].set()
         time.sleep(10)
 
 
 def bridges() -> dict:
-    return {h: _BRIDGES.get(h) for h in _bridge_hosts()}
+    """What is known; a bridge that has not been checked yet is left out (not "offline")."""
+    _BRIDGE["asked"] = time.monotonic()
+    _BRIDGE["wake"].set()
+    if _bridge_hosts():
+        _BRIDGE["done"].wait(0.5)
+    return {h: _BRIDGES[h] for h in _bridge_hosts() if h in _BRIDGES}
 
 
 def load_profile(name: str) -> dict:
@@ -3481,17 +3500,50 @@ def _named_zone() -> dict:
     return named[0] if len(named) == 1 else {}
 
 
+def _vst_zone(other: dict) -> dict:
+    """The zone of the Analog Workshop while Roon plays to it (its sound reaches HQPlayer too)."""
+    if not VSTW["up"] or other.get("state") in ("playing", "loading"):
+        return {}
+    z = next((z for z in list(ROON["zones"].values()) if z["name"] == VSTW["zone"]), {})
+    return z if z.get("state") in ("playing", "loading", "paused") else {}
+
+
+def _vst_other() -> bool:
+    """True while Roon plays to HQPlayer directly, past the workshop."""
+    return bool(VSTW["up"]) and _named_zone().get("state") in ("playing", "loading")
+
+
+def vst_take():
+    """Moves the music from Roon's HQPlayer zone to the workshop's zone (a button on its page)."""
+    src = _named_zone()
+    dst = next((z for z in list(ROON["zones"].values()) if z["name"] == VSTW["zone"]), None)
+    if not src or src.get("state") not in ("playing", "paused", "loading"):
+        return {"ok": False, "error": "Roon 的 HQPlayer 区现在没有在放歌"}
+    if not dst:
+        return {"ok": False, "error": f"Roon 里没看到“{VSTW['zone']}”区，请等几秒再试"}
+    if BLIND["active"]:
+        return {"ok": False, "error": "正在盲听，先结束盲听"}
+    go = src["state"] != "paused"
+    err = _roon_cmd("transfer", src["id"], dst["id"], 8)
+    if err:
+        return {"ok": False, "error": f"Roon 没有接受：{err}"}
+    log("workshop: music moved from Roon's HQPlayer zone")
+    if go:                                  # Roon normally plays on by itself
+        time.sleep(2.5)
+        if (ROON["zones"].get(dst["id"]) or {}).get("state") in ("paused", "stopped"):
+            _roon_cmd("control", dst["id"], "play")
+    return {"ok": True}
+
+
 def _pick_zone(song: str = "") -> dict:
     """The zone that feeds HQPlayer: the one chosen on the page, else one with HQPlayer in its
     name, else the only playing zone with the same track title. Never guesses beyond that."""
     zones = list(ROON["zones"].values())
     want = prefs().get("roon_zone", "")
-    for z in zones:
-        if want and z["name"] == want:
-            return z
-    named = _named_zone()
-    if named:
-        return named
+    named = next((z for z in zones if want and z["name"] == want), None) or _named_zone()
+    through = _vst_zone(named)
+    if through or named:
+        return through or named
     same = [z for z in zones if song and z["state"] == "playing" and z["title"].strip().lower() == song.strip().lower()]
     return same[0] if len(same) == 1 else {}
 
@@ -3506,7 +3558,7 @@ def roon_state():
         return None
     WATCHED[0] = time.time()
     z = _loop_zone() or _pick_zone()
-    out = {"zone_sure": bool(z) and z is _named_zone(), "seen": ROON["seen"], "paired": ROON["paired"], "zone": z.get("name", ""),
+    out = {"zone_sure": bool(z) and (z is _named_zone() or z["name"] == VSTW["zone"]), "seen": ROON["seen"], "paired": ROON["paired"], "zone": z.get("name", ""),
            "zones": sorted(x["name"] for x in ROON["zones"].values()), "loop": None, "now": None, "last": None,
            "can": {k: bool(z.get("can_" + k)) for k in ("play", "pause", "next", "prev")} if z else None}
     if z and z["title"]:
@@ -4061,6 +4113,122 @@ PREFS_FILE = os.path.join(HERE, "prefs.json")
 READY_MODES = ("phone", "always", "off")
 
 
+# ---------- Analog Workshop (folder vst): live VST effects between Roon and HQPlayer. A program of its own on this
+# computer (127.0.0.1 only); the page /vst reaches it through here, with the same password as everything else.
+
+VST_DIR = os.path.join(HERE, "vst")
+
+
+def _vst_python() -> str:
+    """The Python for the workshop: one of its own (vst\\env), else ours when the packages it needs are there."""
+    own = os.path.join(VST_DIR, "env", "Scripts", "python.exe")
+    if os.path.isfile(own):
+        return own
+    exe = os.path.join(os.path.dirname(sys.executable), "python.exe")
+    packed = "pedalboard_native.cp%d%d-win_amd64.pyd" % sys.version_info[:2]
+    have = os.path.isfile(os.path.join(VST_DIR, "packages", packed)) or \
+        all(importlib.util.find_spec(x) for x in ("pedalboard_native", "numpy"))
+    return exe if have and os.path.isfile(exe) else ""
+
+
+VST_PY = _vst_python()
+VST_PORT = int(CFG["vst_port"])
+VST_URL = f"http://127.0.0.1:{VST_PORT}"
+VST_OK = bool(VST_PY) and os.path.isfile(os.path.join(VST_DIR, "engine.py"))
+VSTW = {"up": False, "zone": "VST", "t0": 0.0, "brief": None, "at": 0.0, "fails": 0}
+VST_LOCK = threading.Lock()
+
+
+def _vst_ask(path: str, data=None, timeout: float = 5) -> tuple:
+    """(code, body) of the workshop's answer; OSError when it is not running."""
+    req = urllib.request.Request(VST_URL + path, None if data is None else json.dumps(data).encode("utf-8"),
+                                 {"Content-Type": "application/json"} if data is not None else {})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+
+
+def _vst_port() -> bool:
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.settimeout(0.3)
+    try:
+        return s.connect_ex(("127.0.0.1", VST_PORT)) == 0
+    finally:
+        s.close()
+
+
+def vst_start() -> dict:
+    if not VST_OK:
+        return {"ok": False, "error": "vst_missing"}
+    with VST_LOCK:
+        if not _vst_port() and time.time() - VSTW["t0"] > 8:
+            VSTW["t0"] = time.time()
+            ip = str(ROON.get("addr") or "").split(":")[0]
+            env = dict(os.environ, HQPR_HQP_PORT=str(CFG["control_port"]))
+            if CFG["vst3_folder"]:
+                env["HQPR_VST3"] = str(CFG["vst3_folder"])
+            subprocess.Popen([VST_PY, "-X", "utf8", "-s", os.path.join(VST_DIR, "engine.py"),
+                              str(CFG["vst_roon"]) or "auto" + ("," + ip if ip else ""), str(VST_PORT)], env=env,
+                             cwd=VST_DIR, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             creationflags=NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.ABOVE_NORMAL_PRIORITY_CLASS)
+            log("workshop: started")
+    return {"ok": True}
+
+
+def vst_power(on: bool) -> dict:
+    """The page's start and stop buttons; the choice also counts for the next start of the computer."""
+    if on:
+        VSTW["fails"] = 0
+        r = vst_start()
+    else:
+        r = {"ok": True}
+        try:
+            _vst_ask("/set", {"do": "quit"})
+        except OSError:
+            pass
+        VSTW.update(up=False, brief=None, t0=0.0)
+        log("workshop: stopped")
+    if r["ok"]:
+        d = prefs()
+        d["vst"] = bool(on)
+        with _FILE_LOCK:
+            _write_json(PREFS_FILE, d)
+    return r
+
+
+def vst_brief():
+    """One line for the home page: None when the module is not installed."""
+    return {"up": VSTW["up"], "on": VSTW["brief"], "other": _vst_other()} if VST_OK else None
+
+
+def _vst_loop():
+    if not VST_OK:
+        return
+    last = time.time()
+    while True:
+        try:
+            up = False
+            if _vst_port():
+                d = json.loads(_vst_ask("/info", timeout=3)[1])
+                up = True
+                VSTW.update(zone=d.get("zone") or "VST", brief=[[q["st"], q["n"], q["v"], q["pic"]] for q in
+                            (dict(v, st=k) for k, v in d["sel"].items() if v["on"])] if d["on"] else [])
+                if VSTW["fails"] and time.time() - VSTW["t0"] > 120:
+                    VSTW["fails"] = 0
+            elif prefs().get("vst") is True and VSTW["fails"] < 4 and time.time() - VSTW["t0"] > 25:
+                VSTW["fails"] += 1                 # after a start of the computer, or when it ended by itself
+                vst_start()
+            VSTW["up"] = up
+        except Exception as e:
+            VSTW["up"] = False
+            if time.time() - last > 60:
+                last = time.time()
+                log(f"workshop: {type(e).__name__}: {e}")
+        time.sleep(2 if VSTW["up"] or time.time() - VSTW["t0"] < 30 else 5)
+
+
 def prefs() -> dict:
     d = _read_json(PREFS_FILE, {})
     d = d if isinstance(d, dict) else {}
@@ -4271,6 +4439,26 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 since = -1
             return self._json(alerts_since(since, (q.get("boot") or [""])[0]))
+        if path == "/vst" and VST_OK:
+            with open(os.path.join(VST_DIR, "page.html"), "rb") as f:
+                return self._send(200, f.read(), "text/html; charset=utf-8")
+        if path.startswith("/api/vst/") and VST_OK:
+            m = re.fullmatch(r"/api/vst/(photos/[a-z0-9]+\.jpg|photos/CREDITS\.txt|serif\.woff)", path)
+            if m:                               # pictures of the page: nothing personal, and CSS cannot send a password
+                fn = os.path.join(VST_DIR, *m.group(1).split("/"))
+                if not os.path.isfile(fn):
+                    return self._send(404, b"", "text/plain")
+                with open(fn, "rb") as f:
+                    return self._send(200, f.read(), {"g": "image/jpeg", "t": "text/plain; charset=utf-8", "f": "font/woff"}[fn[-1]], "private, max-age=86400")
+            if not self._pin_ok():
+                return self._json({"ok": False, "error": "pin"}, 401)
+            if path in ("/api/vst/info", "/api/vst/unit"):
+                try:
+                    code, body = _vst_ask(self.path[8:]) if VSTW["up"] or _vst_port() else (0, b"")
+                except OSError:
+                    code = 0
+                return self._send(code, body, "application/json; charset=utf-8") if code else \
+                    self._json({"ok": False, "error": "vst_down", "starting": time.time() - VSTW["t0"] < 25})
         if path.startswith("/brand/"):          # logos of the makers and universities: only if the folder is there
             m = re.fullmatch(r"/brand/([a-z]+)", path)
             for ext, ct in (("svg", "image/svg+xml"), ("png", "image/png")) if m else ():
@@ -4304,6 +4492,10 @@ class Handler(BaseHTTPRequestHandler):
             name = str(data.get("name", ""))
             routes = {
                 "/api/load": lambda: load_profile(name),
+                "/api/vst/start": lambda: vst_power(True),
+                "/api/vst/stop": lambda: vst_power(False),
+                "/api/vst/take": vst_take,
+                "/api/vst/set": lambda: json.loads(_vst_ask("/set", data, 20)[1]),
                 "/api/set": lambda: set_option(str(data.get("what", "")), int(data.get("index", -1))),
                 "/api/volume": lambda: volume(data),
                 "/api/matrix": lambda: set_matrix(name),
@@ -4362,6 +4554,7 @@ def main():
     threading.Thread(target=_pw_loop, daemon=True).start()
     threading.Thread(target=_monitor_loop, daemon=True).start()
     threading.Thread(target=_boot_ready, daemon=True).start()
+    threading.Thread(target=_vst_loop, daemon=True).start()
     threading.Thread(target=_blind_guard, daemon=True).start()
     threading.Thread(target=conv_peaks, daemon=True).start()
     if roon_available():

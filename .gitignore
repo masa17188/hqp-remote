@@ -35,3 +35,10 @@ __pycache__/
 keystore-password.txt
 # the Python and Node.js that the release zip brings along
 runtime/
+# Analog Workshop: the parts that the release zip brings along, and personal state
+vst/packages/
+vst/plugins/
+vst/env/
+vst/state.json
+vst/presets.json
+vst/mac.txt

@@ -1,0 +1,24 @@
+Photos of the Analog Workshop: file | author | licence | source. All were cropped, resized and recompressed;
+the edited versions of CC BY-SA photos are under the same licence. Licence texts: https://creativecommons.org/licenses/
+
+300b.jpg: 300B triode with E.A.T. branding at HighEnd-2009 (3557093676) | Christian Herzog | CC BY 2.0 | https://commons.wikimedia.org/w/index.php?curid=83053521
+altec.jpg: File:Teletronix LA-2A Leveling Amplifier, etc. Outboard racks 2-3, PatchWerk Recording Studios, 2007.jpg | Jon Gos from Philadelphia, Unites States | CC BY 2.0 | https://commons.wikimedia.org/w/index.php?curid=27773748
+amp.jpg: File:Line Magnetic LM-216IA tube amplifier. KT88 (20960632249).jpg | Jan Hammershaug from Vestre Gausdal, Norway | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Line_Magnetic_LM-216IA_tube_amplifier._KT88_(20960632249).jpg
+ampex.jpg: File:Ampex ATR-102 ½" 2tr (The Engine Room).jpg | matthew venn from london, uk | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Ampex_ATR-102_%C2%BD%22_2tr_(The_Engine_Room).jpg
+cassette.jpg: File:Compact Cassette - TDK AR-X90.JPG | Andrey Korzun | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Compact_Cassette_-_TDK_AR-X90.JPG
+comp.jpg: File:Dbx, Inc. audio compressors on a rack (cropped).jpg | eyeliam from Portland, United States | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Dbx,_Inc._audio_compressors_on_a_rack_(cropped).jpg
+console.jpg: File:SSL AWS 900+ at Performance Studio.jpg | Liz Bustamante from Chicago | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:SSL_AWS_900%2B_at_Performance_Studio.jpg
+eq.jpg: File:Equalizers - Pultec EQP-1A, EQP-1A3 & Summit Audio EQF-100, Avex Honolulu Studios.jpg | Justin De La Ornellas from China Town, Hawaii | CC BY 2.0 | https://commons.wikimedia.org/w/index.php?curid=27789855
+gramophone.jpg: File:Antique HMV gramophone- phonograph- record player.jpg | Amitbalani | CC0 | https://commons.wikimedia.org/wiki/File:Antique_HMV_gramophone-_phonograph-_record_player.jpg
+kt88.jpg: File:Kt88 power tubes in traynor yba200 amplifier.jpg | Msquared - Matt Myers | Public domain | https://commons.wikimedia.org/wiki/File:Kt88_power_tubes_in_traynor_yba200_amplifier.jpg
+peq.jpg: File:Tube-Tech SMC 2B Stereo Multiband Compressor & CL 1B Opto Compressor, right half, Outboard racks 2-4, PatchWerk Recording Studios, 2007.jpg | Jon Gos from Philadelphia, Unites States | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Tube-Tech_SMC_2B_Stereo_Multiband_Compressor_%26_CL_1B_Opto_Compressor,_right_half,_Outboard_racks_2-4,_PatchWerk_Recording_Studios,_2007.jpg
+reel.jpg: Revox B77 MK II reel-to-reel audio tape recorder, ca. 1982 (cropped and edited) | Norbert Schnitzler | CC BY-SA 3.0 | https://commons.wikimedia.org/w/index.php?curid=134576839
+sampler.jpg: File:E-mu Emulator II+ (rectified, colours improved).jpg | Mojosynths | Public domain | https://commons.wikimedia.org/wiki/File:E-mu_Emulator_II%2B_(rectified,_colours_improved).jpg
+sony.jpg: File:Ampex ATR-100 (Cash Cabin Studio).jpg | CJ Sorg from Hendersonville, United States | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Ampex_ATR-100_(Cash_Cabin_Studio).jpg
+studer.jpg: File:Studer A800 MK III (part).jpg | eyeliam from Portland, United States | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Studer_A800_MK_III_(part).jpg
+stylus.jpg: File:Dual CS 617Q - ortofon stylus and cartridge (10588723674).jpg | Jacques from Cape Town, South Africa | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Dual_CS_617Q_-_ortofon_stylus_and_cartridge_(10588723674).jpg
+trafo.jpg: File:Mullard 3-3 audio amplifier clone.jpg | Dilshan Jayakody | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mullard_3-3_audio_amplifier_clone.jpg
+violin.jpg: File:Suzuki Violin No.580 4-4 (1982) f-hole.jpg | Takeshi Kuboki from Amagasaki, Japan | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Suzuki_Violin_No.580_4-4_(1982)_f-hole.jpg
+el84.jpg: File:Glowing vacuum tubes of Mcintosh MC240 audio amplifier.jpg | Sebastian Nizan | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Glowing_vacuum_tubes_of_Mcintosh_MC240_audio_amplifier.jpg
+ecc83.jpg: File:Vacuum tube Miniwatt ECC83 12AX7 double triode IMG 7866.jpg | Alex P. Kok | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vacuum_tube_Miniwatt_ECC83_12AX7_double_triode_IMG_7866.jpg
+ecc83b.jpg: File:Vintage Telefunken 12AX7 (ECC83) Vacuum Tubes, Made In Western Germany (15822838905).jpg | Joe Haupt from USA | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Vintage_Telefunken_12AX7_(ECC83)_Vacuum_Tubes,_Made_In_Western_Germany_(15822838905).jpg

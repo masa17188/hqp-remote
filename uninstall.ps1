@@ -7,6 +7,13 @@ function Say($en, $cn, $color = 'Gray') { Write-Host $(if ($zh) { $cn } else { $
 Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" |
     Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($server, [StringComparison]::OrdinalIgnoreCase) -ge 0 } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Wait-Process -Id $_.ProcessId -Timeout 5 -ErrorAction SilentlyContinue }
+# the Analog Workshop of a copy: programs of its own (folder vst)
+function Stop-Workshop($dir) {
+    $v = Join-Path $dir 'vst\'
+    Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($v, [StringComparison]::OrdinalIgnoreCase) -ge 0 } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Wait-Process -Id $_.ProcessId -Timeout 5 -ErrorAction SilentlyContinue }
+}
+Stop-Workshop $here
 # the Roon part ends by itself a moment later; wait, so that the folder can be deleted
 $node = Join-Path $here 'runtime\node\node.exe'
 foreach ($i in 1..10) { $n = @(Get-Process node -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $node }); if (-not $n) { break }; if ($i -eq 10) { $n | Stop-Process -Force -ErrorAction SilentlyContinue }; Start-Sleep -Milliseconds 300 }

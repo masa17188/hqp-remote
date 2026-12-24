@@ -67,6 +67,10 @@
   .busy { opacity:.5; pointer-events:none; }
   body.busy:has(#abbox.sw) { opacity:1; }
   details.fold { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:0 14px; margin-bottom:12px; }
+  .wsh { display:flex; align-items:center; gap:13px; padding:11px 14px; text-decoration:none; color:var(--text); } .wsh[hidden] { display:none; }
+  .wph { width:58px; height:58px; border-radius:50%; flex:none; background:#8885 url(/api/vst/photos/300b.jpg) center/cover; outline:1px solid var(--line); outline-offset:2px; } .wsh.off .wph { filter:grayscale(.85) opacity(.75); }
+  .wtx { flex:1; min-width:0; } .wtx b { display:block; font-size:16px; } .wtx small { display:block; color:var(--dim); font-size:13px; line-height:1.45; }
+  .wlamp { width:13px; height:13px; border-radius:50%; flex:none; border:1.5px solid #8d959e; background:radial-gradient(circle at 35% 30%,#fff,#d8d4c9 45%,#aaa598); } .wsh:not(.off) .wlamp { background:radial-gradient(circle at 36% 30%,#fff5d8,#ffb84a 42%,#d5730d); box-shadow:0 0 10px 2px rgba(255,166,48,.55); } .war { color:var(--dim); font-size:22px; }
   details.fold summary { list-style:none; padding:14px 0; font-weight:600; display:flex; cursor:pointer; gap:8px; }
   details.fold summary::-webkit-details-marker { display:none; }
   details.fold summary::after { content:"▾"; color:var(--dim); }
@@ -505,6 +509,8 @@ body.imp .rk, body.imp .hmeta .live { background:var(--metal); color:var(--ink);
 <div class="chips" id="scenes"></div>
 
 <div id="groups"></div>
+
+<a class="card wsh" id="wsh" href="/vst" hidden><span class="wph" id="w_ph"></span><span class="wtx"><b id="w_t"></b><small id="w_s"></small></span><i class="wlamp" id="w_l"></i><span class="war">›</span></a>
 
 <details class="fold" id="dsp">
   <summary><b id="l_dsp"></b><span id="dsp_sum"></span></summary>
@@ -1198,6 +1204,12 @@ const SYS_ICO = {
 const sysIcon = k => `<span class="tile"><svg viewBox="0 0 92 62" aria-hidden="true">${k === "headphones" ? $("ph_pick").querySelector("svg").innerHTML : SYS_ICO[k]}</svg></span>`;
 // The layout moves when a card opens or closes: a tap meant for the old place is not for the new one.
 $("groups").addEventListener("click", e => { if (Date.now() - SYS.at < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+function renderWsh(v) {
+  const a = $("wsh"); a.hidden = !v; if (!v) return; a.href = "/vst" + location.search; const on = v.up && v.on && v.on.length, N = x => Array.isArray(x) ? x[ZH ? 0 : 1] : x;
+  a.classList.toggle("off", !on); $("w_t").textContent = ZH ? "模拟味工坊" : "Analog Workshop";
+  $("w_s").textContent = !v.up ? (ZH ? "VST 动态插件 · 没有运行" : "Live VST effects · not running") : v.other ? (ZH ? "现在的歌没经过工坊，点进来切换" : "The music does not pass through it, tap to change") : !on ? (ZH ? "已启动，效果全关，直通" : "Running, all effects off") : v.on.map(q => N(q[1]) + " " + N(q[2])).join(" → ");
+  const p = on ? (v.on.find(q => q[0] === "tube") || v.on[0])[3] : "300b", u = `url(/api/vst/photos/${p}.jpg)`; if (renderWsh.u !== u) { renderWsh.u = u; $("w_ph").style.backgroundImage = u; }
+}
 function renderGroups() {
   const cur = data.active || data.last || "", sys = (all => (all.find(g => g.items.includes(cur)) || {}).title)(buildGroups(data.profiles, data.groups));
   if (SYS.act !== sys) { SYS.act = sys; SYS.open = {}; }                 // another system: only that one is open
@@ -1299,7 +1311,7 @@ async function refresh() {
       set("hqpstart", r.dac_wait ? T.cancelWait : r.stuck ? T.restartHqp : T.hqpStart); $("outwarn").hidden = true; $("hqpstart").dataset.wait = r.dac_wait ? "1" : "";
       clearTimeout(refresh.w); if (r.dac_wait || r.starting) refresh.w = setTimeout(refresh, 2500); set("st", T.stopped); $("st").className = "badge";
       topPlain(); $("track").hidden = true; $("powerbox").hidden = !r.power; $("spd").hidden = true;
-      renderPending(r.pending, r.sleep_failed);
+      renderPending(r.pending, r.sleep_failed); renderWsh(r.vst);
       data = { profiles: r.profiles || [], groups: r.groups, systems: r.systems, last: r.active, bridges: r.bridges || {}, active: "", state: "stopped",
                matrix: { list: [], current: "" }, toggles: r.toggles || {}, down: true, eq: r.eq };
       renderGroups(); renderAB(); renderEQ(); return;
@@ -1311,7 +1323,7 @@ async function refresh() {
     const oe = r.output_error; $("outwarn").hidden = !oe;
     if (oe) set("outwarn", fmt((T.outErr[oe.state] || oe.state), oe.name || "?").replace("{d}", dacShort((groupOf(r.active, r.groups) || {}).title)));
     renderPending(r.pending, r.sleep_failed);
-    data = r; renderStatus(); renderGroups(); renderAB(); renderEQ();
+    data = r; renderStatus(); renderWsh(r.vst); renderGroups(); renderAB(); renderEQ();
   } catch (e) { if (e.message !== "pin") set("cur", T.offline); }
 }
 

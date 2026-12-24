@@ -1,0 +1,51 @@
+Analog Workshop: parts by others
+================================
+
+The workshop's own code (engine.py, rack.py, roonlink.py, catalog.py, page.html ...) is under the MIT licence of HQP Remote.
+The parts below are included in the release zip, unchanged except where noted. Together with pedalboard the running
+workshop is a work under the GNU GPL, version 3 (licenses/GPL-3.0.txt). The complete source code of every GPL and AGPL
+part is available at the address given for exactly the version that is included.
+
+Folder packages
+  pedalboard 0.9.26 (Spotify AB)            GPL-3.0    https://github.com/spotify/pedalboard/tree/v0.9.26
+  numpy 2.4.4 (NumPy Developers)            BSD-3-Clause and others, see packages/numpy-2.4.4.dist-info
+                                            https://github.com/numpy/numpy/tree/v2.4.4
+      Both are the official packages from pypi.org for Python 3.13; tests and development files were left out.
+  msvcp140.dll (Microsoft)                  Visual C++ runtime, as it comes with numpy; only used when Windows has none
+
+Folder plugins
+  Airwindows Consolidated, build 3117e4a    effects by Chris Johnson (MIT), plugin by Paul Walker (MIT); the plugin file is
+                                            GPL-3.0 because of JUCE
+                                            https://github.com/baconpaul/airwin2rack/tree/3117e4a
+  CHOW Tape Model 2.11.4 (J. Chowdhury)     GPL-3.0    https://github.com/jatinchowdhury18/AnalogTapeModel/tree/v2.11.4
+  ZL Equalizer 2, 1.4.2 (ZL Audio)          AGPL-3.0   https://github.com/ZL-Audio/ZLEqualizer/tree/1.4.2
+
+Code
+  gramo.py: rebuilt in Python after "Gramophony" by Martin Heterjag, MIT licence
+                                            https://github.com/martinheterjag/JUCE-Projects
+
+Pictures: see photos/CREDITS.txt. All photos were cropped, resized and recompressed; the edited versions of
+CC BY-SA photos are under the same licence as the original.
+Font serif.woff: subset of Noto Serif SC, (c) 2017-2023 Adobe, SIL Open Font License 1.1 (https://openfontlicense.org)
+
+The free plugins that the page offers for download (TDR Nova, TDR Kotelnikov, Klanghelm IVGI and MJUC jr., Voxengo Tube Amp,
+moenium Tube Simulator, Variety of Sound FerricTDS and TesslaSE) are NOT included. Get them from their authors' websites.
+
+VST is a trademark of Steinberg Media Technologies GmbH. All other names belong to their owners. None of these companies
+and authors has anything to do with HQP Remote.
+
+MIT licence of Gramophony (Copyright (c) 2020 Martin [Heterjag]), of airwin2rack (Copyright 2019-2026, Paul Walker) and of
+Airwindows (Copyright (c) Chris Johnson):
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,
+modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
