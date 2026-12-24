@@ -71,6 +71,8 @@ The EQ and convolution in HQPlayer are fixed curves. VST plugins can react to th
 
 `Roon → zone "VST" → Analog Workshop → HQPlayer (your EQ, convolution, upsampling) → DAC`
 
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg" width="49%" alt="Poster: the Analog Workshop for HQPlayer, signal path, four stations and six recommended sets"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg" width="49%" alt="Poster: tube, tape, vinyl and dynamic EQ controls, blind test and combining effects on the phone"></a>
+
 Everything it needs is in the download. Open **Analog Workshop** on the phone, start it, then once in Roon:
 1. **Settings → Setup**: switch **Enable Squeezebox Support** to Yes.
 2. **Settings → Audio**: find **HQP Remote**, enable it and name it **VST**.
@@ -148,6 +150,11 @@ Created from `config.example.json` by the installer. Run install.bat again after
 
 ## Uninstall
 Double-click **uninstall.bat**, then delete the folder. To take the EQ out of your profiles, copy the files from `backup-eq-<date>` back while HQPlayer is closed.
+
+## Thank you, Jussi Laako
+HQP Remote only exists because of [HQPlayer](https://www.signalyst.com) by Jussi Laako (Signalyst), a truly great piece of software. This project is independent and not affiliated with Signalyst.
+
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/christmas-2026.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/christmas-2026.jpg" width="60%" alt="Christmas poster 2026: HQP Remote 1.2.0, how the music travels from Roon through the Analog Workshop and HQPlayer to the DAC, and how to install it"></a>
 
 ## Credits and licences
 - Program: MIT, © Marcus17.

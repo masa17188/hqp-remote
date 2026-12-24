@@ -71,6 +71,8 @@ HQPlayer 里的 EQ 和卷积是固定的曲线。VST 插件能跟着音乐变化
 
 `Roon → “VST”播放区 → 模拟味工坊 → HQPlayer（EQ、卷积、升频照常）→ 解码器`
 
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg" width="49%" alt="模拟味工坊海报 1（英文）：信号链路、四个工位、六套推荐套餐"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg" width="49%" alt="模拟味工坊海报 2（英文）：胆机、磁带、黑胶、动态均衡的手机界面和盲听"></a>
+
 需要的东西都在下载包里。在手机上打开**模拟味工坊**并启动，然后在 Roon 里做一次：
 1. **设置 → 设置（Setup）**：打开 **Enable Squeezebox Support**。
 2. **设置 → 音频**：找到 **HQP Remote**，点启用，名字填 **VST**。
@@ -148,6 +150,11 @@ Releases 里的 `HQPRemote-v1.0.1.apk` 显示同样的页面，并加上网页�
 
 ## 卸载
 双击 **uninstall.bat**，再删除文件夹。要把 EQ 从配置里去掉，请先关闭 HQPlayer，再把 `backup-eq-<日期>` 里的文件复制回去。
+
+## 感谢 Jussi Laako
+没有 Jussi Laako（Signalyst）的 [HQPlayer](https://www.signalyst.com)，就没有 HQP Remote。HQPlayer 是一款伟大的软件。本项目独立开发，和 Signalyst 没有关联。
+
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/christmas-2026.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/christmas-2026.jpg" width="60%" alt="2026 圣诞海报（英文）：HQP Remote 1.2.0 的新功能、软件链路和安装方法"></a>
 
 ## 致谢和许可
 - 程序：MIT，© Marcus17。
