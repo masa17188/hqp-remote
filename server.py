@@ -34,7 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import quoteattr
 
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(HERE, "config.json")
 STATE_FILE = os.path.join(HERE, "last_profile.json")
@@ -173,6 +173,23 @@ def slow_filters() -> dict:
     return {"poly-sinc-mp": 135, **{str(k): int(v) for k, v in d.items() if isinstance(v, (int, float))}} if isinstance(d, dict) else {}
 
 
+def dial(port, timeout):
+    """Connect to HQPlayer on this PC. While HQPlayer is closed, Windows may pick HQPlayer's own port for our end:
+    the connection would then reach itself, stay open and keep HQPlayer from starting. So choose the port first."""
+    c = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        c.bind(("127.0.0.1", 0))
+        if c.getsockname()[1] == port:
+            return dial(port, timeout)           # c is still open here, so the next one gets another port
+        c.settimeout(timeout)
+        c.connect(("127.0.0.1", port))
+        c, ok = None, c
+        return ok
+    finally:
+        if c:
+            c.close()
+
+
 def hqp(cmd: str, timeout: float = 8.0) -> ET.Element:
     """Send one XML command to HQPlayer's control port and return the reply.
 
@@ -185,7 +202,7 @@ def hqp(cmd: str, timeout: float = 8.0) -> ET.Element:
             fresh = _CONN["sock"] is None
             try:
                 if fresh:
-                    s = socket.create_connection(("127.0.0.1", int(CFG["control_port"])), timeout=timeout)
+                    s = dial(int(CFG["control_port"]), timeout)
                     s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                     _CONN["sock"], _CONN["file"] = s, s.makefile("rb")
                 _CONN["sock"].settimeout(timeout)

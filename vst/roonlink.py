@@ -32,10 +32,25 @@ class Stream:
                 p=e
                 if p>=at+n: break
             return np.concatenate(out,1)
+def dial(port, timeout):
+    """Connect to HQPlayer on this PC. While HQPlayer is closed, Windows may pick HQPlayer's own port for our end:
+    the connection would then reach itself, stay open and keep HQPlayer from starting. So choose the port first."""
+    c = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        c.bind(("127.0.0.1", 0))
+        if c.getsockname()[1] == port:
+            return dial(port, timeout)           # c is still open here, so the next one gets another port
+        c.settimeout(timeout)
+        c.connect(("127.0.0.1", port))
+        c, ok = None, c
+        return ok
+    finally:
+        if c:
+            c.close()
 class HQ:
     def __init__(s): s.lock=threading.Lock()
     def q(s,cmd):
-        with s.lock,socket.create_connection(('127.0.0.1',PORT),6) as c:
+        with s.lock,dial(PORT,6) as c:
             c.sendall(('<?xml version="1.0" encoding="UTF-8"?>'+cmd+'\n').encode()); b=b''
             while not b.endswith(b'\n'):
                 d=c.recv(65536)

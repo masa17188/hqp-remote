@@ -8,7 +8,7 @@
 
 ![HQP Remote：播放界面、切换卷积、Roon 曲库](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/zh/1-play.jpg)
 
-版本 1.2.2 · 作者 [Marcus17](https://github.com/masa17188)，多伦多 · [MIT 许可](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE)；部分数据文件有各自的许可，见[致谢和许可](#致谢和许可)
+版本 1.2.3 · 作者 [Marcus17](https://github.com/masa17188)，多伦多 · [MIT 许可](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE)；部分数据文件有各自的许可，见[致谢和许可](#致谢和许可)
 
 > 非官方软件，与 Signalyst、Roon Labs 及文中提到的其他公司没有关系。名称和商标归各自所有者。
 
@@ -26,7 +26,8 @@
 - **定时、场景和电源**：睡眠定时、每周定时、一键场景、睡眠 / 重启 / 关机、节能开关。
 - 四种外观（科学HIFI、金装脑放、香槟金、白玉银），中英文界面。
 
-## 1.2.2 的变化
+## 1.2.3 和 1.2.2 的变化
+- 修复：有些电脑的 Windows 从 1024 开始分配端口号，HQP Remote 运行时可能占住 HQPlayer 的端口，HQPlayer 窗口能打开、引擎却启动不了。现在不会再占用了。（1.2.3）
 - **加上 EQ** 不再需要先在 HQPlayer 里设置 Matrix。以前如果从没打开过 Matrix 窗口，或者勾了简单卷积却没选文件，就会提示加不了；现在点一下就行。
 - 修复：手机投放的歌经过模拟味工坊时，如果上一首暂停期间投放助手重启过，下一首可能放不出来。
 
@@ -60,7 +61,7 @@ Roon 是可选的。不用 Roon 时，音乐可以从手机投放过来，也可
 下载包自带 Python 和 Node.js；除了可选的 ffmpeg，不用另外安装别的。
 
 ## 安装
-1. 从 [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) 下载 **HQP-Remote-v1.2.2.zip**，解压到固定位置，比如 `D:\HQP-Remote`。
+1. 从 [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) 下载 **HQP-Remote-v1.2.3.zip**，解压到固定位置，比如 `D:\HQP-Remote`。
 2. 双击 **install.bat**，Windows 询问时点**是**，这样手机才能连上（只允许家里的网络）。服务会马上启动，以后也随 Windows 启动。
 3. **用手机扫描**浏览器里自动打开的二维码，再把页面添加到主屏幕。
 

@@ -126,9 +126,26 @@ def save():
             pass
 
 
+def dial(port, timeout):
+    """Connect to HQPlayer on this PC. While HQPlayer is closed, Windows may pick HQPlayer's own port for our end:
+    the connection would then reach itself, stay open and keep HQPlayer from starting. So choose the port first."""
+    c = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        c.bind(("127.0.0.1", 0))
+        if c.getsockname()[1] == port:
+            return dial(port, timeout)           # c is still open here, so the next one gets another port
+        c.settimeout(timeout)
+        c.connect(("127.0.0.1", port))
+        c, ok = None, c
+        return ok
+    finally:
+        if c:
+            c.close()
+
+
 def playing():
     """(state, is it a song from a phone?) - state: 0 stopped, 1 paused, 2 playing; asked at HQPlayer's control port."""
-    with socket.create_connection(("127.0.0.1", CONTROL), .7) as s:      # a closed port takes 2 s to say so
+    with dial(CONTROL, .7) as s:      # a closed port takes 2 s to say so
         s.settimeout(3)
         s.sendall(b'<?xml version="1.0" encoding="UTF-8"?><Status subscribe="0"/>\n')
         b = b""

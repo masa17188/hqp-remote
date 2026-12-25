@@ -8,7 +8,7 @@ An unofficial **HQPlayer remote control** for your phone. Switch systems and con
 
 ![HQP Remote: now playing, convolution switching and the Roon library](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/1-play.jpg)
 
-Version 1.2.2 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
+Version 1.2.3 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
 
 > Not affiliated with Signalyst, Roon Labs or any other company named here. All names and trademarks belong to their owners.
 
@@ -26,7 +26,8 @@ Version 1.2.2 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT li
 - **Timers, scenes and PC power**: sleep timer, weekly timers, one-tap scenes, sleep / restart / shut down, energy saver.
 - Four looks (Scientific HiFi, Gold & Marble, Champagne, Jade & Silver), English and Chinese.
 
-## New in 1.2.2
+## New in 1.2.3 and 1.2.2
+- **HQPlayer could refuse to start** (its window opened, but the engine did not) while HQP Remote was running, on PCs where Windows hands out port numbers from 1024 upwards. HQP Remote no longer takes HQPlayer's port. (1.2.3)
 - **Add EQ** no longer needs a matrix that was set up in HQPlayer before: if you never opened HQPlayer's Matrix window, or ticked simple convolution without a file, it used to refuse. Now one tap is enough.
 - A song cast from the phone through the Analog Workshop could fail to start if the casting helper had restarted while the song before was paused. Fixed.
 
@@ -60,7 +61,7 @@ Roon is optional. Without it, music comes from your phone (casting) or from HQPl
 Python and Node.js come with the download; apart from the optional ffmpeg nothing else has to be installed.
 
 ## Install
-1. Download **HQP-Remote-v1.2.2.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
+1. Download **HQP-Remote-v1.2.3.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
 2. Double-click **install.bat** and choose **Yes** when Windows asks. That lets your phone connect, in your home network only. The service starts, and from now on it starts with Windows.
 3. **Scan the QR code** that opens in the browser with your phone, then add the page to the home screen.
 
