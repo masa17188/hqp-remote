@@ -26,6 +26,11 @@ Version 1.2.1 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT li
 - **Timers, scenes and PC power**: sleep timer, weekly timers, one-tap scenes, sleep / restart / shut down, energy saver.
 - Four looks (Scientific HiFi, Gold & Marble, Champagne, Jade & Silver), English and Chinese.
 
+## New in 1.2.1, and using it without Roon
+Roon is optional. Without it, music comes from your phone (casting) or from HQPlayer's own playlist. For HQPlayer's own playlist the page shows title and progress and all sound settings work, but it has no play or pause buttons: start and stop the music in HQPlayer on the PC. Queue, library, search, playlists, test tracks, the listening history and repeating a passage need Roon.
+
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/whats-new-1.2.1-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/whats-new-1.2.1-en.jpg" width="49%" alt="What is new in HQP Remote 1.2.1: phone casting, now playing, source file, Analog Workshop for cast songs"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/without-roon-en.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/without-roon-en.jpg" width="49%" alt="HQP Remote without Roon: phone casting or the playlist of HQPlayer, and every function that works without Roon"></a>
+
 ## Screenshots
 
 ![HQPlayer filter and modulator settings: DSD rate, listening plans, filter fine-tuning with measured speed](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/2-filters.jpg)

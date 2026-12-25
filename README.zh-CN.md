@@ -26,6 +26,11 @@
 - **定时、场景和电源**：睡眠定时、每周定时、一键场景、睡眠 / 重启 / 关机、节能开关。
 - 四种外观（科学HIFI、金装脑放、香槟金、白玉银），中英文界面。
 
+## 1.2.1 的变化，以及不用 Roon 怎么用
+Roon 是可选的。不用 Roon 时，音乐可以从手机投放过来，也可以用 HQPlayer 自己的播放列表。用 HQPlayer 自己的播放列表时，页面会显示歌名和进度，声音设置都能调，但没有播放和暂停按钮，要在电脑上的 HQPlayer 里操作。队列、曲库、搜索、歌单、试音曲、听歌记录和循环播放一段需要 Roon。
+
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/whats-new-1.2.1-zh.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/whats-new-1.2.1-zh.jpg" width="49%" alt="HQP Remote 1.2.1 的变化：手机投放、正在播放、音源档案、投放的歌也能进模拟味工坊"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/without-roon-zh.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/without-roon-zh.jpg" width="49%" alt="不用 Roon 也能用：手机投放或 HQPlayer 自己的播放列表，以及不需要 Roon 的全部功能"></a>
+
 ## 截图
 
 ![播放设置：DSD 倍率、听感方案、滤波微调和实测速度](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/zh/2-filters.jpg)
