@@ -4,11 +4,11 @@
 
 非官方的 **HQPlayer 手机遥控器**：切换系统和卷积、按听感选滤波器、调音色、盲听对比、浏览 **Roon** 曲库、关电脑。手机用浏览器打开就行，控制 Windows 电脑上的 **HQPlayer Desktop**；安卓 App 可装可不装。
 
-**[下载](https://github.com/masa17188/hqplayer-remote/releases/latest)** · **[带截图的说明书（PDF）](https://github.com/masa17188/hqplayer-remote/blob/main/docs/HQP-Remote-Manual-v1.2.0-EN-ZH.pdf)**（中文从第 33 页开始）
+**[下载](https://github.com/masa17188/hqplayer-remote/releases/latest)** · **[带截图的说明书（PDF）](https://github.com/masa17188/hqplayer-remote/blob/main/docs/HQP-Remote-Manual-v1.2.0-EN-ZH.pdf)**（中文从第 33 页开始；按 1.2.0 编写，手机投放见[下文](#手机投放qq-音乐b-站等-dlna-app)）
 
 ![HQP Remote：播放界面、切换卷积、Roon 曲库](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/zh/1-play.jpg)
 
-版本 1.2.0 · 作者 [Marcus17](https://github.com/masa17188)，多伦多 · [MIT 许可](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE)；部分数据文件有各自的许可，见[致谢和许可](#致谢和许可)
+版本 1.2.1 · 作者 [Marcus17](https://github.com/masa17188)，多伦多 · [MIT 许可](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE)；部分数据文件有各自的许可，见[致谢和许可](#致谢和许可)
 
 > 非官方软件，与 Signalyst、Roon Labs 及文中提到的其他公司没有关系。名称和商标归各自所有者。
 
@@ -17,10 +17,11 @@
 - **系统**：保存的配置变成按钮，按系统分组（音箱、耳机……）。配置里有多套卷积或交叉馈送时，可以不重启直接切换。
 - **播放设置**：PCM / SDM、输出倍率、听感方案；所有滤波器和调制器都有看得懂的名字、官方手册的评分，以及在**你这台电脑**上实测的速度。
 - **音色 EQ**：15 种音乐和录音类型，每种三档；六个旋钮的"大师曲线"；空间效果、老录音修复、深夜响度。全部不用重启。
-- **模拟味工坊**（1.2 新增）：在 Roon 和 HQPlayer 之间实时加入 VST 效果。胆机、磁带、黑胶、留声机、动态修正，带响度匹配和盲听。见[下文](#模拟味工坊vst-动态效果)。
+- **模拟味工坊**（1.2 新增）：在 HQPlayer 前面实时加入 VST 效果，Roon 和手机投来的歌都能用。胆机、磁带、黑胶、留声机、动态修正，带响度匹配和盲听。见[下文](#模拟味工坊vst-动态效果)。
+- **手机投放**（1.2.1 新增）：QQ 音乐、B 站等 DLNA App 里的歌可以投到 HQPlayer 播放，页面还会告诉你这个文件到底是什么格式。见[下文](#手机投放qq-音乐b-站等-dlna-app)。
 - **耳机曲线校准**：开源 OPRA 库里的 6000 多款耳机，也可以导入自己的 EQ。
 - **传奇之耳**：借著名人工头的耳朵听音乐，或者坐到德国广播电台的控制室里。
-- **盲听对比**：卷积、EQ、滤波器、调制器、PCM 和 DSD 都能做 A/B、盲听和 ABX。断音时间一样、响度对齐、循环同一段，结果按统计概率如实说明。
+- **盲听对比**：卷积、EQ、滤波器、调制器、PCM 和 DSD 都能做 A/B、盲听和 ABX。断音时间一样、循环同一段，结果按统计概率如实说明。EQ 之间、PCM 和 DSD 之间会对齐响度，卷积之间不会。
 - **Roon**（可选）：队列、曲库、搜索、歌单、试音曲、播放记录。
 - **定时、场景和电源**：睡眠定时、每周定时、一键场景、睡眠 / 重启 / 关机、节能开关。
 - 四种外观（科学HIFI、金装脑放、香槟金、白玉银），中英文界面。
@@ -40,16 +41,17 @@
 ## 需要什么
 | | |
 |---|---|
-| 电脑 | Windows 10 或 11（64 位），装有 **HQPlayer Desktop 5 或 6**（在 Windows 11 + 6.4.2 上开发和测试） |
+| 电脑 | Windows 10 或 11（64 位），装有 **HQPlayer Desktop 5 或 6**（在 Windows 11 + 6.3.1 上开发和测试） |
 | 手机 | 任何较新的浏览器，和电脑在同一个网络 |
 | Roon 功能（可选） | 同一网络里有 Roon 服务器 |
-| 模拟味工坊（可选） | Roon 里打开“Squeezebox Support”；HQPlayer 和 HQP Remote 在同一台电脑上 |
+| 手机投放（可选） | HQPlayer Desktop 6；AAC 歌曲、视频和音源档案还需要 **ffmpeg** |
+| 模拟味工坊（可选） | Roon 里打开“Squeezebox Support”，或者用手机投放；HQPlayer 和 HQP Remote 在同一台电脑上 |
 | 手机开机（可选） | Releases 里的安卓 App、网络唤醒，电脑用网线连接 |
 
-下载包自带 Python 和 Node.js，不用另外安装。
+下载包自带 Python 和 Node.js；除了可选的 ffmpeg，不用另外安装别的。
 
 ## 安装
-1. 从 [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) 下载 **HQP-Remote-v1.2.0.zip**，解压到固定位置，比如 `D:\HQP-Remote`。
+1. 从 [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) 下载 **HQP-Remote-v1.2.1.zip**，解压到固定位置，比如 `D:\HQP-Remote`。
 2. 双击 **install.bat**，Windows 询问时点**是**，这样手机才能连上（只允许家里的网络）。服务会马上启动，以后也随 Windows 启动。
 3. **用手机扫描**浏览器里自动打开的二维码，再把页面添加到主屏幕。
 
@@ -75,12 +77,16 @@ HQPlayer 里的 EQ 和卷积是固定的曲线。VST 插件能跟着音乐变化
 
 `Roon → “VST”播放区 → 模拟味工坊 → HQPlayer（EQ、卷积、升频照常）→ 解码器`
 
+`手机 App → HQPlayer Phone → 模拟味工坊 → HQPlayer → 解码器`
+
 <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg" width="49%" alt="模拟味工坊海报 1（英文）：信号链路、四个工位、六套推荐套餐"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg" width="49%" alt="模拟味工坊海报 2（英文）：胆机、磁带、黑胶、动态均衡的手机界面和盲听"></a>
 
 需要的东西都在下载包里。在手机上打开**模拟味工坊**并启动，然后在 Roon 里做一次：
 1. **设置 → 设置（Setup）**：打开 **Enable Squeezebox Support**。
 2. **设置 → 音频**：找到 **HQP Remote**，点启用，名字填 **VST**。
 3. 播放区换成 **VST**，放一首歌。原来的 HQPlayer 区照常可用，不经过工坊。
+
+只用手机投歌的话，不用做这三步：打开[手机投放](#手机投放qq-音乐b-站等-dlna-app)，再打开一个效果，投来的歌就会自动经过工坊。
 
 | 工位 | 自带，直接能用 | 免费，到作者官网下载 |
 |---|---|---|
@@ -96,6 +102,24 @@ HQPlayer 里的 EQ 和卷积是固定的曲线。VST 插件能跟着音乐变化
 - Roon 给这个播放区最高送 192 kHz 的 PCM，更高的采样率和 DSD 会先由 Roon 转换。想听原生 DSD，请用原来的 HQPlayer 区。
 - 改动约 2 到 3 秒后听到，工坊大约占 350 MB 内存。它不向网络开放端口。不启动就不运行，点“关闭工坊程序”随时关掉。
 - 动态均衡需要支持 AVX2 的处理器（2014 年以后的大多支持）。
+
+## 手机投放：QQ 音乐、B 站等 DLNA App
+在手机的音乐 App 里点投放，选 **HQPlayer Phone**，歌就从 HQPlayer 播出来，EQ、卷积和升频照常生效。
+
+HQPlayer 自己也有 DLNA 接收功能。但有些手机 App 发来的歌曲说明不完整（比如 QQ 音乐把 FLAC 标成 Ogg），HQPlayer 就会拒收。HQP Remote 把说明补正，再交给 HQPlayer。
+
+**怎么打开**：在页面上打开**电脑电源** → **手机投放**。默认是关的。
+
+- **正在播放**会显示投放歌曲的歌名、封面和进度，可以暂停、拖动、从头播放、下一首。
+- **音源档案**：点歌名下面那一行。能看到真实格式、FLAC 校验对不对、动态（DR）、响度、真峰值和余量，还有高频像不像有损或升频文件。最后这一项只是参考，不是证明：高质量的 AAC 和高码率的 VBR MP3 认不出来。
+- **音质由 App 决定**。我们测试时，QQ 音乐发来的大多是 FLAC，最高 24bit/48kHz；网易云音乐不管在 App 里选什么音质，发来的都是 320k MP3。
+- 模拟味工坊没有打开效果时，FLAC、MP3、WAV 原样转交，不转码。AAC 歌曲和视频要先转成 WAV，“音源档案”要先解码，这两件事都需要 **ffmpeg**，下载包里没有带。安装命令：`winget install Gyan.FFmpeg`。没有它，FLAC 和 MP3 照样能放，只是档案里只显示格式。
+- **音量**：手机可以调低，调高时最多回到你在页面上设好的大小。Roon 正在放歌时，手机的停止和音量不起作用。
+- “下一首”在 QQ 音乐里很快，别的 App 可能要等上一首放完。
+- **配合模拟味工坊**：工坊在运行、又打开了效果时，投来的歌会先经过工坊，再照常进 HQPlayer。歌名、进度、暂停、拖动、下一首都和以前一样。歌放到一半也能打开效果，几秒后短暂断一下就接上。开始播放最多慢 1 秒左右，拖动约需 1 秒，整体低 3 dB 留余量。FLAC、MP3、WAV 走工坊不需要 ffmpeg。直播节目，以及没有 ffmpeg 时的多声道文件，会原样播放，不带效果。
+- 手机和 Roon 共用一套效果，谁后开始播放就听谁的。
+- 在 HQPlayer Desktop 6.3.1 上，用安卓版 QQ 音乐、B 站、网易云音乐测试过。没有在 HQPlayer 5 和 iPhone 上测试过。
+- 使用 TCP 18019 和 UDP 1900 端口，只限家里的网络。PIN 码管不到它：打开以后，连着你家 WiFi 的人都能投放。
 
 ## 使用前了解
 - **换配置会重启 HQPlayer**（10～20 秒）。HQPlayer 只接受官方客户端发来的"载入配置"命令，所以本程序用的是和 *File → Import settings* 一样的办法。在同一套配置里换滤波器、倍率、EQ 和卷积都不用重启，只会短暂断音。
@@ -113,6 +137,7 @@ HQPlayer 里的 EQ 和卷积是固定的曲线。VST 插件能跟着音乐变化
 | `lan_only` | `true`：只允许内网设备访问 |
 | `hqplayer_exe`、`settings_dir` | 留空表示自动查找 |
 | `control_port` | HQPlayer 的控制端口（4321） |
+| `cast_port` | 手机投放的端口（18019） |
 | `allow_power` | `false`：不显示睡眠、重启、关机 |
 | `full_speed` | `false`：不把 HQPlayer 放到快核上 |
 | `eq_skip` | 不加 EQ 的矩阵配置名，比如测量用的那套 |
@@ -146,7 +171,7 @@ HQPlayer 里的 EQ 和卷积是固定的曲线。VST 插件能跟着音乐变化
 
 ## 安全和隐私
 - 只有家里网络的设备能连接。不要把端口映射到外网；别人也用你的 WiFi 时，可以设一个 `pin`。
-- 不会上传任何内容。只有两件你主动要求的事会联网：下载耳机库（约 13 MB，来自 GitHub 上的 OPRA 项目），以及"更新滤波器资料"（从本仓库下载一个小文件）。
+- 不会上传任何内容。只有两件你主动要求的事会联网：下载耳机库（约 13 MB，来自 GitHub 上的 OPRA 项目），以及"更新滤波器资料"（从本仓库下载一个小文件）。打开手机投放时，还会按手机 App 发来的地址读取歌曲。
 - 添加 EQ 之前，会把 HQPlayer 的设置和配置复制到其设置文件夹里的 `backup-eq-<日期>`。
 
 ## 安卓 App（可选）

@@ -34,7 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import quoteattr
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(HERE, "config.json")
 STATE_FILE = os.path.join(HERE, "last_profile.json")
@@ -47,6 +47,7 @@ DEFAULTS = {
     "hqplayer_exe": "",      # empty = auto-detect
     "settings_dir": "",      # empty = %LOCALAPPDATA%\\HQPlayer
     "control_port": 4321,    # HQPlayer control port
+    "cast_port": 18019,      # phone casting (DLNA), for the home network
     "vst_port": 8771,        # Analog Workshop, on this computer only
     "vst3_folder": "",       # empty = C:\\Program Files\\Common Files\\VST3
     "vst_roon": "",          # address of the Roon Server, only if it is not found by itself
@@ -627,7 +628,8 @@ def eq_store() -> dict:
     d = d if isinstance(d, dict) else {}
     own = [{"id": str(p["id"]), "name": str(p["name"])[:20], "spec": eq_spec(p.get("spec"))}
            for p in d.get("presets", []) if isinstance(p, dict) and p.get("id") and p.get("name")]
-    return {"spec": eq_spec(d.get("spec", d.get("eq", ""))) or "", "on": bool(d.get("on", True)),
+    spec = eq_spec(d.get("spec", d.get("eq", ""))) or ""
+    return {"spec": spec, "last": spec or eq_spec(d.get("last", "")) or "", "on": bool(d.get("on", True)),
             "match": bool(d.get("match", True)), "applied": float(d.get("applied", 0) or 0),
             "presets": [p for p in own if p["spec"] is not None],
             "phones": {str(k): v for k, v in (d.get("phones") or {}).items() if isinstance(v, dict) and _phones_ok(v)},
@@ -644,6 +646,7 @@ def _phones_ok(v: dict) -> bool:
 def _save_store(**kw) -> dict:
     with _EQ_LOCK:
         d = dict(eq_store(), **kw)
+        d["last"] = d["spec"] or d["last"]                # "EQ on" goes back to this one
         with _FILE_LOCK:
             _write_json(EQ_FILE, d)
         return d
@@ -906,7 +909,7 @@ def eq_state(mlist=None, cur: str = "") -> dict:
     presets += [{"id": i, "label": zh, "label_en": en, "spec": s} for i, zh, en, s in eqlab.BUILTIN]
     presets += [{"id": p["id"], "label": p["name"], "spec": p["spec"], "own": True} for p in st["presets"]]
     genres = [{"id": i, "label": zh, "label_en": en, "specs": list(s)} for i, zh, en, s in eqlab.GENRES]
-    return {"spec": st["spec"], "on": st["on"], "match": st["match"], "live": live, "genres": genres,
+    return {"spec": st["spec"], "last": st["last"], "on": st["on"], "match": st["match"], "live": live, "genres": genres,
             "short": round(max(0.0, want - st["applied"]), 1), "presets": presets, "ok": ok, "down": down,
             "skip": not ok and base in CFG["eq_skip"],       # left without EQ on purpose (measurements)
             "crossfeed": bool(base) and not down and _base_info(base)["crossfeed"],
@@ -965,6 +968,11 @@ def eq_cmd(data: dict) -> dict:
     for k in ("on", "match"):
         if k in data:
             kw[k] = bool(data[k])
+    if kw.get("on") and "spec" not in kw:
+        st = eq_store()
+        if not st["last"]:
+            return {"ok": False, "error": "bad_request"}      # nothing chosen yet
+        kw["spec"] = st["spec"] or st["last"]
     if not kw:
         return {"ok": False, "error": "bad_request"}
     _save_store(**kw)
@@ -1059,7 +1067,7 @@ def _down_status(detail: str, running: bool) -> dict:
             "profiles": names, "active": guess_active(names) or load_last(),
             "dac_wait": _DAC_WAIT["active"], "engine_error": _LAST_ENGINE_ERR[0],
             "toggles": {g["prefix"]: wanted_step(g) for g in CFG["groups"] if group_steps(g)},
-            "eq": eq_state(None), "vst": vst_brief(),
+            "eq": eq_state(None), "vst": vst_brief(), "cast": cast_brief(),
             "pending": power_pending(), "sleep_failed": sleep_failed(),
             "starting": SWITCH_LOCK.locked(),
             # running but not answering: usually stuck on an error window (e.g. its DAC is off)
@@ -1135,13 +1143,14 @@ def status() -> dict:
         "eq": eq,
         "blind": blind_state(),
         "roon": roon_state(),
+        "phone": phone_now(stt, now),
         "switching": ({"to": SWITCHING["to"], "dur": round(SWITCHING["dur"], 2), "ago": round(time.time() - SWITCHING["t0"], 2)}
                       if SWITCHING["to"] else None),
         "auto": {"step": AUTO["step"], "of": AUTO["of"]} if AUTO["on"] else None,
         "groups": CFG["groups"],
         "systems": systems(),
         "bridges": bridges(),
-        "power": bool(CFG["allow_power"]), "vst": vst_brief(),
+        "power": bool(CFG["allow_power"]), "vst": vst_brief(), "cast": cast_brief(),
         "toggles": {g["prefix"]: wanted_step(g) for g in CFG["groups"] if group_steps(g)},
         "pending": power_pending(),
         "sleep_failed": sleep_failed(),
@@ -3576,15 +3585,17 @@ COVERS = collections.OrderedDict()
 
 def cover(key: str, size: int):
     """Album art from the Roon server, as (type, bytes) or None."""
-    if not key.isalnum() or len(key) > 64 or not ROON["addr"]:
+    phone = re.fullmatch(r"cast(\d{1,12})t\d{1,12}", key)               # a phone's song: the picture its app named
+    if not key.isalnum() or len(key) > 64 or not (phone or ROON["addr"]):
         return None
     size = 600 if size > 300 else 200
     if (key, size) not in COVERS:
-        url = f"http://{ROON['addr']}/api/image/{key}?scale=fit&width={size}&height={size}&format=image/jpeg"
+        url = (f"http://127.0.0.1:{CAST_PORT}/art/{phone[1]}" if phone else
+               f"http://{ROON['addr']}/api/image/{key}?scale=fit&width={size}&height={size}&format=image/jpeg")
         try:
             with urllib.request.urlopen(url, timeout=6) as r:
                 ct = r.headers.get("Content-Type", "")
-                if ct.split(";")[0] not in ("image/jpeg", "image/png"):
+                if ct.split(";")[0] not in ("image/jpeg", "image/png", "image/webp"):
                     return None
                 COVERS[(key, size)] = (ct, r.read(4_000_000))
         except urllib.error.HTTPError as e:
@@ -4229,6 +4240,120 @@ def _vst_loop():
         time.sleep(2 if VSTW["up"] or time.time() - VSTW["t0"] < 30 else 5)
 
 
+# ---------- Phone casting (cast.py): lets QQ Music, NetEase, Bilibili and other DLNA apps find HQPlayer. Also a
+# program of its own, so that a restart of the remote does not interrupt the music.
+
+CAST_FILE = os.path.join(HERE, "cast.py")
+CAST_PORT = int(CFG["cast_port"])
+CAST_OK = os.path.isfile(CAST_FILE)
+CAST = {"up": False, "hq": False, "ffmpeg": False, "other": False, "t0": 0.0, "fails": 0}
+_CAST_WAKE = threading.Event()
+
+
+def _cast_ask(path: str):
+    """The answer of the casting program, None when it is not running."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{CAST_PORT}{path}", timeout=3) as r:
+            return json.loads(r.read())
+    except (OSError, ValueError):
+        return None
+
+
+CASTING = {"t": 0.0}                 # when a song from a phone was last playing
+
+
+def phone_now(stt, now: dict):
+    """The song a phone is casting, for the card on top; None when something else plays. Between two songs the card
+    stays with the phone for a moment ("waiting"): its app sends the next song only when the last one is over."""
+    m = CAST_OK and next((re.search(rf":{CAST_PORT}/m/(\d+)", c.get("uri", "")) for c in stt if c.get("uri")), None)
+    over = lambda d: {"title": d["title"], "artist": d["artist"], "album": d["album"], "app": d["app"], "image": f"cast{d['no']}t{d['t']}" if d["art"] else "",
+                      "length": 0, "pos": 0, "playing": False, "can_seek": False, "waiting": True}
+    if stt.get("state") not in ("1", "2"):
+        d = _cast_ask("/now") if time.time() - CASTING["t"] < 25 else None
+        if not d or not d.get("no") or d.get("done"):
+            CASTING["t"] = 0.0
+            return None
+        return over(d)
+    CASTING["t"] = time.time() if m else 0.0
+    if not m:
+        return None
+    d = _cast_ask("/now") or {}
+    if str(d.get("no")) != m[1]:                               # the casting program was restarted meanwhile
+        d = {}
+    fx = d.get("fx")
+    if fx:                                                     # through the workshop: HQPlayer's time is not the song's
+        now = {**now, "length": fx["dur"], "position": min(fx["at"] + max(0.0, now["position"] - fx["v"]), fx["dur"])}
+    if d.get("next"):                                          # "next" was pressed, the app is sending a new song
+        return over(d)
+    return {"title": d.get("title") or now.get("song") or "", "artist": d.get("artist") or now.get("artist") or "",
+            "album": d.get("album") or now.get("album") or "", "app": d.get("app") or "", "image": f"cast{m[1]}t{d['t']}" if d.get("art") else "",
+            "length": now["length"], "pos": now["position"], "playing": stt.get("state") == "2", "can_seek": now["length"] > 0,
+            "no": int(m[1]), "file": d.get("file")}
+
+
+def phone_cmd(data: dict) -> dict:
+    """The card's buttons while a phone is casting. "next" ends the song: the app then sends its next one itself."""
+    cmd = str(data.get("cmd", ""))
+    if cmd == "curve":                                         # the treble curve for the page about the song's file
+        return {"ok": True, **(_cast_ask("/curve") or {})}
+    if cmd not in ("play", "pause", "seek", "next", "previous"):
+        return {"ok": False, "error": "bad_request"}
+    if BLIND["active"] or SWITCHING["to"]:
+        return {"ok": False, "error": "blind"}
+    stt = hqp('<Status subscribe="0"/>')
+    p = phone_now(stt, _now_playing(stt))
+    if not p or p.get("waiting") or (cmd in ("seek", "next") and not p["can_seek"]):
+        return {"ok": False, "error": "phone_idle"}
+    end = max(0, int(p["length"]) - 3)                         # the app needs a second to notice where the song is
+    pos = {"next": int(p["length"]), "previous": 0}.get(cmd, max(0, min(float(data.get("pos") or 0), end)))
+    for c in ["seek"] + ([] if p["playing"] else ["play"]) if cmd == "previous" else [cmd]:
+        r = urllib.request.Request(f"http://127.0.0.1:{CAST_PORT}/do", json.dumps({"cmd": c, "pos": pos}).encode(),
+                                   {"Content-Type": "application/json", "X-HQP": "1"})
+        try:
+            urllib.request.urlopen(r, timeout=8).read()
+        except OSError as e:
+            return {"ok": False, "error": "refused", "detail": str(e)[:100]}
+    return {"ok": True}
+
+
+def cast_brief():
+    return {k: CAST[k] for k in ("up", "hq", "ffmpeg", "other")} if CAST_OK else None
+
+
+def _cast_loop():
+    if not CAST_OK:
+        return
+    while True:
+        try:
+            want, d = prefs()["cast"], _cast_ask("/info")
+            other = bool(d) and os.path.normcase(d.get("home") or "") != os.path.normcase(HERE)
+            if other:                              # another copy of HQP Remote is casting: leave it alone
+                d = None
+            if d and (not want or (d.get("code") != int(os.path.getmtime(CAST_FILE)) and d.get("idle"))):
+                _cast_ask("/quit")                 # switched off, or updated
+                log("casting: stopped")
+                CAST.update(t0=0.0, fails=0)
+                d = None
+                time.sleep(4)
+            if want and not d and not other and CAST["fails"] < 5 and time.time() - CAST["t0"] > 20:
+                CAST.update(t0=time.time(), fails=CAST["fails"] + 1)
+                subprocess.Popen([sys.executable, "-X", "utf8", "-I", CAST_FILE, str(CAST_PORT)], cwd=HERE,
+                                 env=dict(os.environ, HQPR_HQP_PORT=str(CFG["control_port"]), HQPR_VST_PORT=str(VST_PORT)), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, creationflags=NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
+                log("casting: started")
+                time.sleep(2)
+                d = _cast_ask("/info")
+            if d and time.time() - CAST["t0"] > 120:
+                CAST["fails"] = 0
+            CAST.update(up=bool(d), hq=bool(d and d.get("hq")), ffmpeg=bool(d and d.get("ffmpeg")), other=other)
+        except Exception as e:
+            CAST.update(up=False, hq=False)
+            log(f"casting: {type(e).__name__}: {e}")
+            time.sleep(60)
+        _CAST_WAKE.wait(5)
+        _CAST_WAKE.clear()
+
+
 def prefs() -> dict:
     d = _read_json(PREFS_FILE, {})
     d = d if isinstance(d, dict) else {}
@@ -4237,6 +4362,7 @@ def prefs() -> dict:
     if not isinstance(d.get("ready_profile"), str):
         d["ready_profile"] = ""
     d["eco"] = d.get("eco") is True
+    d["cast"] = d.get("cast") is True          # off until somebody wants it: it opens a port to the home network
     return d
 
 
@@ -4253,11 +4379,16 @@ def save_prefs(data: dict) -> dict:
         d["ready_profile"] = n
     if "eco" in data:
         d["eco"] = data["eco"] is True
+    if "cast" in data:
+        d["cast"] = data["cast"] is True
+        CAST["fails"] = 0
     with _FILE_LOCK:
         _write_json(PREFS_FILE, d)
     if "eco" in data:
         _ECO["key"] = None                                     # decide again
         _MON_WAKE.set()
+    if "cast" in data:
+        _CAST_WAKE.set()
     return {"ok": True, "prefs": d}
 
 
@@ -4514,6 +4645,7 @@ class Handler(BaseHTTPRequestHandler):
                 "/api/auto": lambda: auto_cmd(data),
                 "/api/loop": lambda: loop_cmd(data),
                 "/api/play": lambda: play_cmd(str(data.get("cmd", ""))),
+                "/api/phone": lambda: phone_cmd(data),
                 "/api/restore": lambda: restore_profile(),
                 "/api/save_as": lambda: save_as_profile(name),
                 "/api/music": lambda: music_cmd(data),
@@ -4555,6 +4687,7 @@ def main():
     threading.Thread(target=_monitor_loop, daemon=True).start()
     threading.Thread(target=_boot_ready, daemon=True).start()
     threading.Thread(target=_vst_loop, daemon=True).start()
+    threading.Thread(target=_cast_loop, daemon=True).start()
     threading.Thread(target=_blind_guard, daemon=True).start()
     threading.Thread(target=conv_peaks, daemon=True).start()
     if roon_available():

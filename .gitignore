@@ -15,6 +15,7 @@ conv_cache.json
 test_tracks.json
 slow_filters.json
 last_profile.json
+cast_state.json
 blind_*.json
 opra_cache.*
 roon-ext/roon_state.json

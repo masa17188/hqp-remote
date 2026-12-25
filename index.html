@@ -79,7 +79,7 @@
   details.fold summary span { font-weight:400; font-size:13px; color:var(--dim); margin-left:auto; align-self:center; text-align:right; }
   .opt { display:flex; align-items:center; gap:10px; margin:0 0 10px; }
   .wideopt { flex-direction:column; align-items:stretch; gap:6px; } .opt.wideopt label { width:auto; }
-  #eco_st { flex:1; min-width:0; font-size:14px; text-align:right; } #ecorow { margin-bottom:4px; } #eco_h { margin:0 0 14px; }
+  #eco_st, #cast_st { flex:1; min-width:0; font-size:14px; text-align:right; } #ecorow, #castrow { margin-bottom:4px; } #eco_h, #cast_h { margin:0 0 14px; }
   .opt label { width:84px; flex:none; font-size:14px; color:var(--dim); }
   select, input[type=time] { flex:1; min-width:0; font:inherit; font-size:15px; color:var(--text); background:#24282c; border:1px solid var(--line);
            border-radius:10px; padding:10px 8px; color-scheme:dark; }
@@ -235,6 +235,11 @@
   #outwarn { margin-bottom:12px; }
   #t_cont.wait { background:none; color:var(--gold); text-shadow:none; box-shadow:none; animation:none; font-variant-numeric:tabular-nums; font-size:15px; }
   .spin1 { width:15px; height:15px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; animation:spin1 1s linear infinite; } @keyframes spin1 { to { transform:rotate(1turn); } }
+  body .card.first .sig.sig { display:flex; width:100%; margin:13px 0 3px; padding:0; min-height:0; background:none; box-shadow:none; border:solid var(--line); border-width:1px 0; border-radius:0; color:inherit; text-align:left; font-weight:400; font-variant-numeric:tabular-nums; } body .card.first .sig.sig[hidden] { display:none; }
+  .sig span { flex:1 1 auto; min-width:0; padding:8px 4px 8px 10px; border-left:1px solid var(--line); } .sig span:first-child { border-left:0; padding-left:2px; } .sig small { display:block; font-size:11px; color:var(--dim); } .sig b { display:block; font-size:13.5px; font-weight:600; white-space:nowrap; line-height:1.45; } .sig .bad b, .arc .bad { color:var(--err); }
+  .arc { font-variant-numeric:tabular-nums; padding-bottom:18px; } .arc h3 { margin:4px 0 2px; font-size:20px; line-height:1.4; font-weight:600; } .arc .who { font-size:13px; color:var(--dim); margin-bottom:14px; } .arc section { border-top:1px solid var(--line); padding:13px 0 14px; } .arc h4 { margin:0 0 7px; font-size:12.5px; font-weight:600; color:var(--gold); letter-spacing:.06em; }
+  .arc .rw { display:flex; justify-content:space-between; gap:14px; padding:4px 0; font-size:14px; line-height:1.5; } .arc .rw span { color:var(--dim); } .arc .rw b { font-weight:600; text-align:right; } .arc .rw small { display:block; font-size:11.5px; font-weight:400; color:var(--dim); } .arc .big { display:flex; align-items:baseline; gap:11px; font-size:14px; } .arc .big b { font-size:35px; line-height:1.15; font-weight:600; }
+  .arc .mt { height:6px; border-radius:4px; background:var(--line); margin:10px 0 5px; overflow:hidden; } .arc .mt i { display:block; height:100%; border-radius:4px; background:var(--gold); } .arc .ax { display:flex; justify-content:space-between; font-size:11.5px; color:var(--dim); margin-bottom:7px; } .arc svg { display:block; width:100%; touch-action:pan-y; } .arc svg text { fill:var(--dim); font-size:11px; } .arc p { margin:9px 0 0; font-size:13px; line-height:1.6; color:var(--dim); }
   .chain { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:13px 0 11px; } .ch { display:flex; position:relative; cursor:pointer; } .ch:before { content:""; position:absolute; left:10%; right:10%; top:5px; height:2px; background:var(--gold); opacity:.55; } .ch > div:nth-child(1) { flex:.85; } .ch > div:nth-child(2), .ch > div:nth-child(4) { flex:1.1; } .ch > div:nth-child(3) { flex:1.65; } #real em { font-style:normal; overflow-wrap:anywhere; } .ch > div { flex:1; text-align:center; position:relative; min-width:0; padding:0 2px; } .ch i { display:block; width:12px; height:12px; border-radius:50%; margin:0 auto 7px; background:#4faf74; box-shadow:0 0 0 3px var(--card); } .ch small { display:block; font-size:11px; color:var(--dim); } .ch b { display:block; white-space:pre; overflow:hidden; text-overflow:ellipsis; font-size:11.8px; line-height:1.3; margin-top:2px; font-weight:600; }
   .ch .mod i, .dt .mod i { background:var(--gold); } .ch .bad i, .dt .bad i { background:var(--err); } .ch .bad b { color:var(--err); } .chain.off .ch i { background:var(--dim); } .chain.off .ch .mod i { background:var(--gold); } .chain.off .ch .bad i { background:var(--err); } .chain.off .ch:before { background:var(--dim); opacity:.3; }
   .dt { margin-top:10px; } .dt div { display:flex; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:13px; line-height:1.5; } .dt i { flex:none; width:9px; height:9px; border-radius:50%; background:#4faf74; margin-top:6px; } .dt span { flex:none; width:70px; color:var(--dim); } .dt b { font-weight:600; flex:1; min-width:0; overflow-wrap:anywhere; } .dt small { display:block; font-weight:400; color:var(--dim); white-space:pre-line; }
@@ -481,6 +486,7 @@ body.imp .rk, body.imp .hmeta .live { background:var(--metal); color:var(--ink);
   <div class="warn" id="outwarn" hidden></div>
   <div id="track" hidden>
     <div class="np"><img id="t_cover" alt="" hidden><div class="tinfo"><b id="song"></b><small id="artist"></small><small id="t_sub"></small></div></div>
+    <button class="sig" id="sig" hidden></button>
     <div id="t_prog"><div class="pr" id="t_pr"><i id="pos"></i><u id="t_knob"></u></div><div class="tm2"><span id="t_l"></span><span id="t_r"></span></div></div>
     <div class="tc" id="t_tc"><button id="t_prev"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button><button class="pp" id="t_pp"></button><button id="t_next"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button></div>
     <button class="start" id="t_cont"></button>
@@ -660,6 +666,8 @@ body.imp .rk, body.imp .hmeta .live { background:var(--metal); color:var(--ink);
   <div class="btnrow"><button id="hqpstop"></button></div>
   <div class="opt" id="ecorow"><label id="l_eco"></label><span id="eco_st"></span><button class="swt" id="eco" role="switch"></button></div>
   <div class="hint" id="eco_h"></div>
+  <div class="opt" id="castrow" hidden><label id="l_cast"></label><span id="cast_st"></span><button class="swt" id="cast" role="switch"></button></div>
+  <div class="hint" id="cast_h" hidden></div>
   <div class="opt"><label id="l_ready"></label><select id="r_mode"></select></div>
   <div class="opt"><label id="l_rprof"></label><select id="r_prof"></select></div>
   <div class="hint" id="l_phint"></div>
@@ -682,6 +690,10 @@ body.imp .rk, body.imp .hmeta .live { background:var(--metal); color:var(--ink);
   <div class="shtop"><div class="fxtop"><button id="fx_back">‹</button><b id="fx_t"></b><button id="fx_x">✕</button></div><div class="seg" id="fx_tabs"></div></div>
   <div class="shmid" id="fx_m"><div id="fx_find"><input id="fx_q" type="search" autocomplete="off" spellcheck="false"><div class="fpill" id="fx_tags"></div></div><div id="fx_b"></div></div>
   <div class="fxend" id="fx_end"><button class="start" id="fx_use"></button><div class="fbtn"><button id="fx_cmp"></button><button id="fx_reset"></button></div></div>
+</div></div>
+<div class="sheet" id="arcs" hidden><div class="shbox">
+  <div class="shtop"><div class="pht"><b id="arc_t"></b><button id="arc_x">✕</button></div></div>
+  <div class="shmid arc" id="arc_b"></div>
 </div></div>
 <div class="sheet" id="phs" hidden><div class="shbox">
   <div class="shtop"><div class="pht"><b id="ph_t"></b><button id="ph_x">✕</button></div><input id="ph_q" type="search" autocomplete="off" spellcheck="false"></div>
@@ -710,17 +722,22 @@ const T = ZH ? {
   done:"已切换：", pin:"请输入 PIN 码", offline:"连不上电脑（电脑关机，或手机不在同一个 WiFi）",
   hqp_down:"电脑在线，但 HQPlayer 没有运行", none:"HQPlayer 里还没有保存的配置",
   cBySrc:"按音源自动选", muAgain:"列表已刷新，请再点一次", dsp:"播放设置", rateAuto:"自动", really:"实际：", muT:"Roon 音乐", muTab_log:"记录", muNextB:"下一首播放", muQueB:"加到队列末尾", muRadB:"以此开始电台", muNextS:"下一首播放：", muQueS:"已加到队列：", muPlayB:"播放", muShufB:"随机", muDots:"更多", tkBlind:"盲听", tkPick:"请先在这里选好不同的 A 和 B，再点试音曲的“盲听”。", tkBlindQ:"循环“{n}”这一段，盲听比较 A：{a} 和 B：{b}。现在开始吗？", lgHint:"听过 20 秒以上的曲子会记在这里。切趾超过 {n} 次的标成金色，适合用切趾滤波器；有削波的标成红色。", lgEmpty:"还没有记录。听过 20 秒以上的曲子会自动记下来。", lgApod:"切趾 {n} 次", lgApodA:"切趾最多 {n} 次", lgClip:"削波 {n} 次", lgNoClip:"无削波", lgTimes:"听过 {n} 遍", lgClear:"清空记录", lgClearQ:"清空全部播放记录？不能恢复。", muTab_queue:"队列", muTab_lib:"曲库", muTab_tracks:"试音曲", muAlb:"专辑", muArt:"歌手", muPl:"歌单", muGen:"流派", muComp:"作曲家", muRad:"网络电台", muAll:"全部", muQ:"搜索歌曲、专辑、歌手", muFind:"输入名字搜索，或点上面的分类。选中后在 HQPlayer 播放。", muWait:"正在读取…", muSent:"已交给 Roon", muBack:"‹ 返回", muMore:"显示更多", muShuf:"随机", muLoop:"循环", muOne:"单曲循环", muEmpty:"队列是空的", muPlay:"播放：", phNoHit:"没有找到", nextStep:"下一步", pairHint:"Roon 等你允许：打开 Roon → 设置 → 扩展，在 HQP Remote 旁边点“启用”。",
-  tkAdd:"＋ 把正在放的这首存为试音曲", tkNote:"从 {n} 开始存。写个备注，比如“人声齿音”“低频下潜”", tkNoteL:"存下循环片段 {n}。写个备注，比如“人声齿音”“低频下潜”", tkSave:"保存", tkLoop:"播放时循环这一段", tkEmpty:"还没有试音曲。播放到想用的地方，点上面的按钮存下来；在盲听里选好循环片段再存，会连片段一起记住。", tkFind:"正在 Roon 里找这首…", tkName:"备注", tkRange:"起点和终点，比如 1:20-1:45；只写起点就从那里放到结束", tkBad:"时间要写成 1:20 或 1:20-1:45",
+  tkPhone:"手机投放的歌存不了，试音曲只能存 Roon 里的歌", tkAdd:"＋ 把正在放的这首存为试音曲", tkNote:"从 {n} 开始存。写个备注，比如“人声齿音”“低频下潜”", tkNoteL:"存下循环片段 {n}。写个备注，比如“人声齿音”“低频下潜”", tkSave:"保存", tkLoop:"播放时循环这一段", tkEmpty:"还没有试音曲。播放到想用的地方，点上面的按钮存下来；在盲听里选好循环片段再存，会连片段一起记住。", tkFind:"正在 Roon 里找这首…", tkName:"备注", tkRange:"起点和终点，比如 1:20-1:45；只写起点就从那里放到结束", tkBad:"时间要写成 1:20 或 1:20-1:45",
   saveAs:"另存为新配置", saveAsQ:"把现在的模式、滤波器、调制器和采样率存成一个新配置，原来的配置不变。名称：", saveAsB:"保存", saveAsOk:"已存为：", cPhOff:" 校正关",
   gloss:{ apod:["切趾","很多 CD 在制作时用了很陡的滤波器，在 22 kHz 附近留下振铃。HQPlayer 每发现一处就加 1。数字大说明这张录音有这个问题，不是你的系统有问题。用切趾滤波器可以一起清掉；打勾表示现在的滤波器已经在处理。"], speed:["速率","HQPlayer 处理音乐的速度。1× 表示刚好来得及，低于 1.1× 可能断音。数字越大余量越多，不代表音质更好。"], clip:["削波","信号超过了最大值被削平的次数，会失真。出现时把音量或 EQ 降低 1–2 dB。"],
     source:["音源","录音本来的格式。44.1/16 是 CD 规格：每秒 44100 个采样，每个 16 位。"], tone:["音色","你加在声音上的调整：耳机校准、EQ、空间音效或房间卷积。“原声”表示没有调整。"], filter:["滤波（升频滤波器）","把低采样率的音乐升到很高的采样率时，用来补出中间的点。不同滤波器在瞬态和细节上各有取舍，是 HQPlayer 对声音影响最大的选择之一。"], f1:["1x 和 Nx","1x 用于 44.1 和 48 kHz 的音乐，也就是 CD 和大多数流媒体。Nx 用于 88.2 kHz 以上的高清音乐。"], mod:["调制器","把音乐变成 DSD（一位流）的算法。名字里带 EC 的更精确，也更吃性能。"], shape:["整形（噪声整形）","输出 PCM 时，把舍入产生的微小噪声移到人耳听不到的高频。LNS15 适合 768 kHz 这类高采样率。"], dac:["解码器和 DAC 校正","把数字信号变成模拟声音的设备。DAC 校正是 HQPlayer 按这款解码器的实测误差做的补偿。"] },
-   changedB:"已改动", asProfile:"和配置一致", lastAt:"上次播放到 {n}", goOn:"继续播放", dacW:"等待解码器 · {n} · 点一下取消", dacWT:"5 分钟内连上解码器，就会自动开始播放", dacName:"解码器", playB:"播放", pauseB:"暂停", nextB:"下一首", prevB:"上一首", volMax:"上限 {n} dB",
+   changedB:"已改动", asProfile:"和配置一致", lastAt:"上次播放到 {n}", goOn:"继续播放", dacW:"等待解码器 · {n} · 点一下取消", dacWT:"5 分钟内连上解码器，就会自动开始播放", dacName:"解码器", playB:"播放", phFrom:"来自手机投放", phStart:"从头播放", phWait:"等手机送来下一首…", arc:{ t:"音源档案", src:"音源", dyn:"动态", room:"余量", look:"真伪", lossy:"有损", ll:"无损格式", none:"未分析", clean:"未见异常", doubt:"存疑", fake:"像有损", up:"像升频", pad:"实为 {n} bit",
+    hLossy:"有损音源，{n}", hFake:"标着无损，但像是有损转来的", hUp:"标着高解析，内容像是 CD 分辨率", hPad:"标着 {n}，实际只有 {m}", hDoubt:"无损文件，高频有疑点", hClean:"无损", hNone:"还没有分析", hWait:"正在分析…",
+    dr:["动态压得很重","动态压得较重","动态中等","动态好","动态很大"], rooms:["余量不够","余量偏少","余量充足"], sep:"，", s1:"来源", s2:"母带", s3:"高频",
+    file:"文件", mono:"单声道", rate:"平均码率", vbr:"（可变）", real:"实际位深", sum:"数据校验", sumY:"通过，数据完整", sumN:"没通过，文件可能不完整", sum0:"文件里没有校验码", way:"交给 HQPlayer", wayY:"原样，未转码", wayN:"转成 24 bit WAV",
+    drL:"0 压得很重", drR:"20 动态很大", lufs:"平均响度", tp:"真峰值", roomV:"音量 {n} dB 时的余量", roomE:"没算 EQ 和卷积的增益", down:"建议音量不高于 {n} dB，否则最响处可能削波。", busy:"歌曲开始几秒后才计算，不影响播放。",
+    nClean:"高频自然延伸，没有发现截断。由 256k AAC 这类高码率文件转来的认不出来，所以只写“未见异常”。", nDoubt:"{n} kHz 附近有一道切口。320k MP3 会这样，有些母带自己也会在这里滤掉高频，两者分不清。", nFake:"高频在 {n} kHz 像被一刀切断，这是 MP3 或 AAC 的特征，老的广播录音偶尔也会这样。建议换一个版本听。", nUp:"{n} kHz 以上几乎没有内容，听到的和 CD 差不多。可能是升频来的，也可能录音就到这里。", nLossy:"有损格式会丢掉一部分细节，高频常常被切掉。", curve:"高频曲线" }, phApps:{ QQ:"QQ 音乐", NetEase:"网易云音乐", Bilibili:"哔哩哔哩", Kugou:"酷狗音乐", Kuwo:"酷我音乐" }, pauseB:"暂停", nextB:"下一首", prevB:"上一首", volMax:"上限 {n} dB",
   cSrc:"音源", cTone:"音色", cFil:"滤波", cMod:"调制", cShape:"整形", cDac:"解码器", cIdle:"没有播放", cRoon:"来自 Roon", cConv:"房间卷积", cOk:"正常", cReady:"已就绪", cOff:"没连上", cBusy:"被占用", cBridge:"网桥不在", cCorr:"已启用 DAC 校正",
   pSpd:"速率 {n}×", pSlow:" · 会断音", pApod:"切趾 {n}", pApodOk:"已处理", pClip:"削波 {n}",
   apodQ:"这首录音里有 {n} 处需要切趾滤波器来处理。HQPlayer 建议一首超过 10 处就用切趾滤波器。换成 {f} 吗？", apodYes:"换", apodInfo:"切趾计数：录音里需要切趾滤波器处理的地方。超过 10 而滤波器不合适时会提醒你", clipTip:"有削波：把音量或 EQ 降低 1–2 dB", clipNone:"没有削波",
   restQ:"载入配置以后改过：{n}。恢复成配置原来的设置吗？EQ、耳机校准和音量不动。", restB:"恢复", restOk:"已恢复成配置的设置", restK:{ mode:"输出模式", f1:"1x 滤波器", fn:"Nx 滤波器", sh:"调制器", rate:"采样率" },
   volType:"输入音量（{a} 到 {b} dB），不用写负号", volBad:"要输入数字", volSys:"这套系统上次的音量是 {n} dB，比现在的 {m} dB 大很多。要恢复吗？", volSysOk:"恢复", volSysNo:"保持现在的", calc:"HQPlayer 正在计算滤波器 {n}", calcFor:"已经 {n}，算好会自动继续，请不要重复点", calcBefore:"（上次用了 {n}）", calcSt:"计算中", calcOk:"滤波器算好了", minS:" 分", secS:" 秒", phCancel:"不改了",
-  calcQ:"{n} 上次计算用了 {m}。这段时间没有声音，HQPlayer 也不能操作。还要用它吗？", eqTop:["EQ 开","直通 · 听原声"], eqBack:"。点“EQ 开”恢复：{n}", eqFine:"大师曲线", eqFineS:"看得见的曲线，六个旋钮", eqNowOff:"没有加 EQ，听到的是原声", eqOwnUp:"＋ 存预设", eqOwnQ:"我的预设 {n}", eqOwnE:["用现在的设置更新","改名","删除"], eqMixed:"自己调的组合",
+  calcQ:"{n} 上次计算用了 {m}。这段时间没有声音，HQPlayer 也不能操作。还要用它吗？", eqTop:["EQ 开","直通 · 听原声"], eqBack:"。点“EQ 开”恢复：{n}", eqPick:"。要加 EQ，点下面的音乐类型", eqPick2:"先点一个音乐类型，EQ 就会打开", eqFine:"大师曲线", eqFineS:"看得见的曲线，六个旋钮", eqNowOff:"没有加 EQ，听到的是原声", eqOwnUp:"＋ 存预设", eqOwnQ:"我的预设 {n}", eqOwnE:["用现在的设置更新","改名","删除"], eqMixed:"自己调的组合",
   eqWhy:{ orchestra:"低音更有分量，高处更通透，大编制更有规模感", strings:"琴身更厚，琴弦不刺耳，久听不累", piano:"低音区更稳，琴身更饱满，触键更清楚", opera:"人声退后一点，舞台更宽、更有空间", chanson:"人声更靠前，减少胸腔的浑浊", jazz:"整体更暖，贝斯更松，铜管不刺耳",
     folk:"琴身更饱满，拨弦更清亮，低音不抢", canto:"补上老录音缺的低音和厚度，压住刺耳的齿音", mandopop:"人声更清楚，齿音更少", pop:"低音更有劲，中低音更干净，人声更突出", rock:"鼓和贝斯更有冲击力，镲片更亮，减少闷", live:"低音更有力，减少浑浊，声场更宽",
     early_cd:"早期 CD 偏薄偏亮，这里补厚一点、调暖一点", historic:"老录音：合成单声道，滤掉低频杂音，减少嘶声", night:"小音量时耳朵听不清低音和高音，补回来" },
@@ -763,6 +780,8 @@ const T = ZH ? {
   offQ:"15 秒后关机？会先停止播放、正常关闭 HQPlayer（保存当前设置），倒计时内可以取消。",
   restartQ:"15 秒后重启电脑？会先停止播放、正常关闭 HQPlayer，倒计时内可以取消。",
   phint:"关机或重启前，会先停止播放、正常关闭 HQPlayer，你在手机上切换过的卷积也会保存下来。睡眠或关机后，用手机上的“HQP 遥控”App 或下拉菜单里的“HQP 开机”按钮可以开机或唤醒电脑（网页版做不到）。开机后要自动启动 HQPlayer，电脑需要设置成自动登录 Windows。",
+  cast:"手机投放", castH:["已关：手机 App 里找不到 HQPlayer Phone。","在 QQ 音乐、网易云音乐、B 站等支持 DLNA 的 App 里点投放，选 HQPlayer Phone。手机只能调低音量，或调回这里设好的大小；Roon 正在放歌时，手机的停止和音量不起作用。","电脑上没有 ffmpeg：视频和 AAC 歌曲投不了，FLAC 和 MP3 不受影响。","HQPlayer 开着，但它自带的 UPnP 接收端（端口 8019）没有应答。这个功能在 HQPlayer Desktop 6 上试过。"],
+  castS:{ off:"已关", wait:"正在启动…", no:"等 HQPlayer 启动", yes:"可以投放", deaf:"HQPlayer 没有应答", other:"另一份 HQP Remote 正在用" },
   eco:"节能", ecoH:["已关：播放时一直用快核。停止播放约 10 秒后自动交还给 Windows。","已开：锁屏时先用省电模式，速率低于 1.2× 就自动改用快核；没锁屏时一直用快核。停止播放约 10 秒后自动交还给 Windows。"],
   ecoS:{ idle:"没有在播放", fast:"正在用快核", low:"省电模式，速率够用", test:"正在试省电模式…" },
   ready:"自动启动", rprof:"用哪套", rmodes:{ phone:"用 App 开机时", always:"每次开机时", off:"不自动启动" },
@@ -819,7 +838,7 @@ const T = ZH ? {
   err:{ no_profile:"没有这个配置", bad_profile:"这个配置文件已损坏，没有切换", busy:"正在切换中，请稍等",
         no_exe:"找不到 HQPlayer 程序，请在 config.json 里填写 hqplayer_exe", cannot_close:"HQPlayer 关不掉，没有切换",
         no_dac:"解码器没开机。请打开解码器，开好后 HQPlayer 会自动启动（最多等 15 分钟）", engine_failed:"HQPlayer 的音频输出启动失败", slow_start:"HQPlayer 1 分钟内没有准备好。最常见的原因是这个配置用的解码器没开机：先打开解码器，再点“关闭 HQPlayer”和“启动 HQPlayer”", pin:"PIN 码不对", server:"出错了", refused:"HQPlayer 拒绝了这个设置",
-        no_net:"没有下载成功，请检查电脑能不能上网", no_matrix:"当前配置里没有这个卷积，改为切换配置", no_scene:"没有这个场景", power_off:"电源控制已关闭", bad_request:"参数不对", blind:"盲听进行中，先结束盲听", playing:"正在播放，请先停止", no_eq:"当前配置没有 EQ 功能", eq_cant:"当前配置加不了 EQ：它的矩阵不是普通的左右两声道，或者用了 HQPlayer 的简单卷积。请在 HQPlayer 的 Matrix 里改成左到左、右到右，再试一次", same_eq:"这两组在当前系统上听起来是一样的", no_track:"在 Roon 里没找到这首，可能已从曲库移除", roon_say:"Roon 没有执行", bad_name:"名称里不能有 < > : / \\ | ? * 这些符号", name_used:"已经有同名的配置", bad_eq:"读不出 EQ。需要像 “Filter 1: ON PK Fc 105 Hz Gain -2.0 dB Q 0.70” 这样的文本，最多 20 段",
+        no_net:"没有下载成功，请检查电脑能不能上网", no_matrix:"当前配置里没有这个卷积，改为切换配置", phone_idle:"手机现在没有投放歌曲", no_scene:"没有这个场景", power_off:"电源控制已关闭", bad_request:"参数不对", blind:"盲听进行中，先结束盲听", playing:"正在播放，请先停止", no_eq:"当前配置没有 EQ 功能", eq_cant:"当前配置加不了 EQ：它的矩阵不是普通的左右两声道，或者用了 HQPlayer 的简单卷积。请在 HQPlayer 的 Matrix 里改成左到左、右到右，再试一次", same_eq:"这两组在当前系统上听起来是一样的", no_track:"在 Roon 里没找到这首，可能已从曲库移除", roon_say:"Roon 没有执行", bad_name:"名称里不能有 < > : / \\ | ? * 这些符号", name_used:"已经有同名的配置", bad_eq:"读不出 EQ。需要像 “Filter 1: ON PK Fc 105 Hz Gain -2.0 dB Q 0.70” 这样的文本，最多 20 段",
         listen_both:"先把 X 和 Y 都听一遍再选", listen_x:"先听一下 X 再选", no_blind:"盲听已经结束了",
         no_combo:"当前模式（PCM / SDM）里没有这个滤波器或调制器，请重新选",
         roon_pair:"还没连上 Roon：请在 Roon → 设置 → 扩展 里启用“HQP Remote”", roon_zone:"认不出哪个 Roon 区域在给 HQPlayer 播放，请先选区域", roon_idle:"请先用 Roon 播放音乐，再开循环" }
@@ -831,17 +850,22 @@ const T = ZH ? {
   done:"Switched: ", pin:"Enter PIN", offline:"Can't reach the PC (is it on, and is the phone on the same Wi-Fi?)",
   hqp_down:"PC is online but HQPlayer is not running", none:"No saved profiles in HQPlayer yet",
   cBySrc:"set by source", muAgain:"List refreshed, please tap again", dsp:"Playback settings", rateAuto:"Auto", really:"Really: ", muT:"Roon", muTab_log:"History", muNextB:"Play next", muQueB:"Add to queue", muRadB:"Start radio", muNextS:"Next: ", muQueS:"Added to the queue: ", muPlayB:"Play", muShufB:"Shuffle", muDots:"More", tkBlind:"Blind", tkPick:"Choose two different sides A and B here first, then tap “Blind” on the test track.", tkBlindQ:"Repeat this passage of “{n}” and compare A: {a} with B: {b} blind. Start now?", lgHint:"Tracks you heard for more than 20 seconds. Gold: more than {n} apodizing places, use an apodizing filter. Red: clipping.", lgEmpty:"Nothing yet. Tracks you hear for more than 20 seconds are noted here.", lgApod:"apod {n}", lgApodA:"apod up to {n}", lgClip:"clipped {n}×", lgNoClip:"no clipping", lgTimes:"heard {n}×", lgClear:"Clear the history", lgClearQ:"Clear the whole history? This cannot be undone.", muTab_queue:"Queue", muTab_lib:"Library", muTab_tracks:"Test tracks", muAlb:"Albums", muArt:"Artists", muPl:"Playlists", muGen:"Genres", muComp:"Composers", muRad:"Radio", muAll:"All", muQ:"Search tracks, albums, artists", muFind:"Search, or tap a category. What you choose plays through HQPlayer.", muWait:"Loading…", muSent:"Sent to Roon", muBack:"‹ Back", muMore:"Show more", muShuf:"Shuffle", muLoop:"Repeat", muOne:"Repeat one", muEmpty:"The queue is empty", muPlay:"Playing: ", phNoHit:"Nothing found", nextStep:"Next", pairHint:"Roon waits for your permission: open Roon > Settings > Extensions and tap Enable next to HQP Remote.",
-  tkAdd:"+ Save what is playing as a test track", tkNote:"Starts at {n}. Add a note, e.g. \"sibilance\" or \"deep bass\"", tkNoteL:"Saves the looped passage {n}. Add a note, e.g. \"sibilance\" or \"deep bass\"", tkSave:"Save", tkLoop:"Loop the passage", tkEmpty:"No test tracks yet. Play to the place you want and tap the button above; with a loop chosen in the blind test the passage is saved too.", tkFind:"Looking for it in Roon…", tkName:"Note", tkRange:"Start and end, e.g. 1:20-1:45; only a start plays on to the end", tkBad:"Write times as 1:20 or 1:20-1:45",
+  tkPhone:"A song cast from the phone cannot be saved; test tracks come from Roon", tkAdd:"+ Save what is playing as a test track", tkNote:"Starts at {n}. Add a note, e.g. \"sibilance\" or \"deep bass\"", tkNoteL:"Saves the looped passage {n}. Add a note, e.g. \"sibilance\" or \"deep bass\"", tkSave:"Save", tkLoop:"Loop the passage", tkEmpty:"No test tracks yet. Play to the place you want and tap the button above; with a loop chosen in the blind test the passage is saved too.", tkFind:"Looking for it in Roon…", tkName:"Note", tkRange:"Start and end, e.g. 1:20-1:45; only a start plays on to the end", tkBad:"Write times as 1:20 or 1:20-1:45",
   saveAs:"Save as new", saveAsQ:"Saves the mode, filters, modulator and rate in use as a new profile; the old one stays as it is. Name:", saveAsB:"Save", saveAsOk:"Saved as: ", cPhOff:" (EQ off)",
   gloss:{ apod:["Apodizing","Many CDs were made with very steep filters that ring near 22 kHz. HQPlayer counts every place it finds. A high number says something about the recording, not about your system. An apodizing filter cleans it up; the tick means that the filter in use already does."], speed:["Speed","How fast HQPlayer processes music. 1× is just enough, below 1.1× there may be drop-outs. More is headroom, not better sound."], clip:["Clips","How often the signal went over the maximum and was cut off, which distorts. Lower the volume or the EQ by 1–2 dB."],
     source:["Source","The format of the recording. 44.1/16 is CD: 44100 samples a second, 16 bits each."], tone:["Tone","What you added: headphone EQ, tone EQ, space effects or room correction. Natural means nothing."], filter:["Upsampling filter","Fills in the points in between when music is raised to a much higher rate. Filters trade transients against detail; it is one of the choices in HQPlayer that you hear most."], f1:["1x and Nx","1x is for 44.1 and 48 kHz music: CDs and most streaming. Nx is for 88.2 kHz and higher."], mod:["Modulator","Turns the music into DSD, a one-bit stream. Those with EC in the name are more exact and need more power."], shape:["Noise shaping","With PCM output, moves the tiny rounding noise to frequencies nobody hears. LNS15 is meant for high rates such as 768 kHz."], dac:["DAC and DAC correction","The device that turns digital into analogue. DAC correction makes up for the measured errors of this very model."] },
-   changedB:"Changed", asProfile:"as in the profile", lastAt:"stopped at {n}", goOn:"Continue", dacW:"Waiting for DAC · {n} · cancel", dacWT:"Music starts by itself if the DAC is connected within 5 minutes", dacName:"The DAC", playB:"Play", pauseB:"Pause", nextB:"Next", prevB:"Previous", volMax:"max {n} dB",
+   changedB:"Changed", asProfile:"as in the profile", lastAt:"stopped at {n}", goOn:"Continue", dacW:"Waiting for DAC · {n} · cancel", dacWT:"Music starts by itself if the DAC is connected within 5 minutes", dacName:"The DAC", playB:"Play", phFrom:"From the phone", phStart:"From the beginning", phWait:"Waiting for the next song from the phone…", arc:{ t:"Source file", src:"Source", dyn:"Dynamics", room:"Headroom", look:"Check", lossy:"Lossy", ll:"Lossless", none:"Not checked", clean:"Looks fine", doubt:"Unclear", fake:"Lossy?", up:"Upsampled?", pad:"Really {n} bit",
+    hLossy:"Lossy source, {n}", hFake:"Labelled lossless, but looks converted from a lossy file", hUp:"Labelled hi-res, but the content looks like CD resolution", hPad:"Labelled {n}, but really only {m}", hDoubt:"Lossless file, treble unclear", hClean:"Lossless", hNone:"Not analysed", hWait:"Analysing…",
+    dr:["very heavily compressed","heavily compressed","medium dynamics","good dynamics","very wide dynamics"], rooms:["not enough headroom","little headroom","plenty of headroom"], sep:", ", s1:"Origin", s2:"Master", s3:"Treble",
+    file:"File", mono:"mono", rate:"Average bit rate", vbr:" (variable)", real:"Real bit depth", sum:"Checksum", sumY:"passed, data complete", sumN:"failed, file may be incomplete", sum0:"none in this file", way:"Sent to HQPlayer", wayY:"unchanged", wayN:"as 24 bit WAV",
+    drL:"0 very compressed", drR:"20 very wide", lufs:"Average loudness", tp:"True peak", roomV:"Headroom at {n} dB volume", roomE:"without the gain of EQ and convolution", down:"Keep the volume at {n} dB or lower, or the loudest parts may clip.", busy:"Calculated a few seconds after the song starts. Playback is not affected.",
+    nClean:"The treble fades out naturally, no cut was found. Files made from 256k AAC and similar cannot be recognised, so this only says “looks fine”.", nDoubt:"There is a cut near {n} kHz. A 320k MP3 does this, and some masters are filtered here too. The two cannot be told apart.", nFake:"The treble ends in a hard cut at {n} kHz, as in an MP3 or AAC file. Old broadcast recordings can look like this too. Try another version.", nUp:"There is almost nothing above {n} kHz, so it sounds much like a CD. It may be upsampled, or the recording ends here.", nLossy:"Lossy formats drop some detail, and the treble is often cut.", curve:"Treble curve" }, phApps:{ QQ:"QQ Music", NetEase:"NetEase Cloud Music", Bilibili:"Bilibili", Kugou:"KuGou", Kuwo:"Kuwo" }, pauseB:"Pause", nextB:"Next", prevB:"Previous", volMax:"max {n} dB",
   cSrc:"Source", cTone:"Tone", cFil:"Filter", cMod:"Modulator", cShape:"Shaping", cDac:"DAC", cIdle:"Nothing playing", cRoon:"From Roon", cConv:"Room", cOk:"OK", cReady:"Ready", cOff:"Not found", cBusy:"In use", cBridge:"No bridge", cCorr:"DAC correction on",
   pSpd:"Speed {n}×", pSlow:" · drop-outs", pApod:"Apod {n}", pApodOk:"handled", pClip:"Clips {n}",
   apodQ:"This recording has {n} places that need an apodizing filter. HQPlayer recommends one from about 10 per track. Change to {f}?", apodYes:"Change", apodInfo:"Apodizing counter: places in the recording that an apodizing filter cleans up. You are told when there are more than 10 and the filter does not suit", clipTip:"Clipping: lower the volume or the EQ by 1–2 dB", clipNone:"No clipping",
   restQ:"Changed since the profile was loaded: {n}. Put back the profile's settings? EQ, headphone EQ and volume stay.", restB:"Put back", restOk:"The profile's settings are back", restK:{ mode:"output mode", f1:"1x filter", fn:"Nx filter", sh:"modulator", rate:"sample rate" },
   volType:"Volume ({a} to {b} dB), without the minus sign", volBad:"Please enter a number", volSys:"This system was last used at {n} dB, much louder than now ({m} dB). Go back to it?", volSysOk:"Yes", volSysNo:"Keep it as it is", calc:"HQPlayer is calculating the filter {n}", calcFor:"for {n} now; it goes on by itself, please wait", calcBefore:" (last time {n})", calcSt:"Calculating", calcOk:"The filter is ready", minS:" min", secS:" s", phCancel:"Cancel",
-  calcQ:"{n} took {m} to calculate last time. Until it is done there is no sound and HQPlayer does not respond. Use it anyway?", eqTop:["EQ on","Bypass"], eqBack:". Tap “EQ on” to go back to: {n}", eqFine:"Master Curve", eqFineS:"See the sound, shape it with six knobs", eqNowOff:"No EQ: the recording as it is", eqOwnUp:"＋ Save", eqOwnQ:"My preset {n}", eqOwnE:["Update with current","Rename","Delete"], eqMixed:"Your own mix",
+  calcQ:"{n} took {m} to calculate last time. Until it is done there is no sound and HQPlayer does not respond. Use it anyway?", eqTop:["EQ on","Bypass"], eqBack:". Tap “EQ on” to go back to: {n}", eqPick:". To add EQ, tap a kind of music below", eqPick2:"Tap a kind of music first, that switches the EQ on", eqFine:"Master Curve", eqFineS:"See the sound, shape it with six knobs", eqNowOff:"No EQ: the recording as it is", eqOwnUp:"＋ Save", eqOwnQ:"My preset {n}", eqOwnE:["Update with current","Rename","Delete"], eqMixed:"Your own mix",
   eqWhy:{ orchestra:"More weight below and more air above, for a bigger orchestra", strings:"Fuller bodies, strings that never bite, easy for hours", piano:"A steadier low register, a fuller body, clearer touch", opera:"Voices step back a little, the stage is wider", chanson:"The voice comes forward and loses its chestiness", jazz:"Warmer, a looser bass, brass that does not bite",
     folk:"A fuller guitar, brighter plucking, bass in its place", canto:"Gives old recordings the bass and body they lack, less sibilance", mandopop:"Clearer voices, less sibilance", pop:"More drive below, a cleaner lower midrange, voices up front", rock:"More punch from drums and bass, brighter cymbals, less mud", live:"Stronger bass, less mud, a wider stage",
     early_cd:"Early CDs can sound thin and bright: more body, a little warmer", historic:"For old recordings: mono, no rumble, less hiss", night:"At low volume the ear loses bass and treble: this gives them back" },
@@ -884,6 +908,8 @@ const T = ZH ? {
   offQ:"Shut down in 15 s? Playback stops and HQPlayer closes normally first (saving its settings). You can still cancel.",
   restartQ:"Restart the PC in 15 s? Playback stops and HQPlayer closes normally first. You can still cancel.",
   phint:"Before a shutdown or restart, playback stops and HQPlayer closes normally, so a convolution you switched from the phone is saved. The HQP Remote Android app, or its \"HQP power on\" quick-settings tile, can power on or wake the PC (this web page cannot). To start HQPlayer by itself after power-on, Windows must sign in automatically.",
+  cast:"Phone casting", castH:["Off: phone apps do not find HQPlayer Phone.","Tap the cast button in QQ Music, NetEase, Bilibili or another DLNA app and choose HQPlayer Phone. A phone can only turn the volume down, or back up to the level set here; while Roon is playing, stop and volume from the phone are ignored."," There is no ffmpeg on the PC: videos and AAC songs cannot be cast, FLAC and MP3 can.","HQPlayer is running, but its own UPnP renderer (port 8019) does not answer. This was tested with HQPlayer Desktop 6."],
+  castS:{ off:"off", wait:"starting…", no:"waiting for HQPlayer", yes:"ready", deaf:"HQPlayer does not answer", other:"used by another copy" },
   eco:"Energy saver", ecoH:["Off: always on the fast cores while playing. Given back to Windows about 10 s after playback stops.","On: while the PC is locked, starts in power-saving mode and moves to the fast cores when the speed drops below 1.2×; when unlocked, always on the fast cores. Given back to Windows about 10 s after playback stops."],
   ecoS:{ idle:"nothing playing", fast:"on the fast cores", low:"saving power, fast enough", test:"trying power saving…" },
   ready:"Auto-start", rprof:"Profile", rmodes:{ phone:"When the app powers on", always:"After every boot", off:"Never" },
@@ -940,7 +966,7 @@ const T = ZH ? {
   err:{ no_profile:"No such profile", bad_profile:"Profile file is damaged; not switched", busy:"Already switching, please wait",
         no_exe:"HQPlayer not found; set hqplayer_exe in config.json", cannot_close:"Could not close HQPlayer; not switched",
         no_dac:"The DAC is switched off. Turn it on and HQPlayer will start by itself (waits up to 15 minutes)", engine_failed:"HQPlayer could not start its audio output", slow_start:"HQPlayer was not ready within 1 minute. Most often the DAC this profile uses is switched off: turn it on, then Close and Start HQPlayer again", pin:"Wrong PIN", server:"Error", refused:"HQPlayer refused this setting",
-        no_net:"The download failed; check the PC's internet connection", no_matrix:"This profile doesn't have that convolution; loading the profile instead", no_scene:"No such scene", power_off:"Power control is disabled", bad_request:"Bad request", blind:"End the blind test first", playing:"Stop the music first", no_eq:"This profile has no EQ", eq_cant:"EQ cannot be added to this profile: its matrix is not plain left and right, or it uses HQPlayer's simple convolution. Set it up under Matrix in HQPlayer (left to left, right to right), then try again", same_eq:"These two are the same on this system", no_track:"Not found in Roon; it may have left the library", roon_say:"Roon did not do it", bad_name:"The name must not contain < > : / \\ | ? *", name_used:"There is already a profile with this name", bad_eq:"No EQ found. It needs lines like \"Filter 1: ON PK Fc 105 Hz Gain -2.0 dB Q 0.70\", at most 20",
+        no_net:"The download failed; check the PC's internet connection", no_matrix:"This profile doesn't have that convolution; loading the profile instead", phone_idle:"No phone is casting a song right now", no_scene:"No such scene", power_off:"Power control is disabled", bad_request:"Bad request", blind:"End the blind test first", playing:"Stop the music first", no_eq:"This profile has no EQ", eq_cant:"EQ cannot be added to this profile: its matrix is not plain left and right, or it uses HQPlayer's simple convolution. Set it up under Matrix in HQPlayer (left to left, right to right), then try again", same_eq:"These two are the same on this system", no_track:"Not found in Roon; it may have left the library", roon_say:"Roon did not do it", bad_name:"The name must not contain < > : / \\ | ? *", name_used:"There is already a profile with this name", bad_eq:"No EQ found. It needs lines like \"Filter 1: ON PK Fc 105 Hz Gain -2.0 dB Q 0.70\", at most 20",
         listen_both:"Listen to both X and Y first", listen_x:"Listen to X first", no_blind:"The blind test has already ended",
         no_combo:"That filter or modulator is not available in the current mode (PCM / SDM); pick again",
         roon_pair:"Not connected to Roon: enable \"HQP Remote\" in Roon → Settings → Extensions", roon_zone:"Can't tell which Roon zone plays to HQPlayer; choose the zone first", roon_idle:"Start playing music in Roon first, then turn the loop on" }
@@ -1055,7 +1081,7 @@ const short = n => (n || "").replace(/^poly-sinc-/, "").replace(/^ASDM/, "").rep
 const TP = { pos: 0, at: 0, len: 0, run: false, drag: null };                                     // where the music is
 function renderStatus() {
   set("cur", data.active || T.unknown);
-  const bl = !!data.blind, on = data.state !== "stopped", c = data.chain, n = data.now || {}, R = data.roon, rn = R && (R.now || R.last);
+  const bl = !!data.blind, on = data.state !== "stopped", c = data.chain, n = data.now || {}, R = data.roon, P = data.phone, rn = P || (R && (R.now || R.last));
   set("out", data.output.kind === "blind" ? T.output + " " + (ZH ? "（盲听中隐藏）" : "(hidden during the blind test)") : on ? T.output + " " + data.output.text : T.idle);
   set("st", T[data.state] || data.state); $("st").className = "badge" + (data.state === "playing" ? " play" : "");
   set("hqpver", data.hqplayer || "");
@@ -1069,7 +1095,7 @@ function renderStatus() {
     $("real").querySelector("span").replaceChildren(...[fxUsed(c) || [...new Set([c.f1, c.fn])].join(" / "), c.shaper, same && !on ? T.asProfile : ""].filter(Boolean).flatMap(x => { const e = document.createElement("em"); e.textContent = "· " + x; return [" ", e]; }));
   }
   // the track: from Roon if it feeds HQPlayer, else what HQPlayer knows
-  const title = rn ? rn.title : on ? n.song || n.title : "", can = (R && R.can) || {}, ctl = !!rn && !bl;
+  const title = rn ? rn.title : on ? n.song || n.title : "", can = P ? { prev: true, next: P.can_seek } : (R && R.can) || {}, ctl = !!rn && !bl;
   $("track").hidden = !title; setCover($("t_cover"), rn && rn.image, 200); if (!rn || !rn.image) $("t_cover").hidden = true;
   set("song", title || ""); set("artist", (rn ? [rn.artist, rn.album] : [n.artist, n.album]).filter(Boolean).join(" · "));
   if (!TP.drag) { TP.pos = rn ? rn.pos : n.position || 0; TP.len = (rn ? rn.length : n.length) || 0; TP.at = Date.now(); TP.run = rn ? rn.playing && !data.output_error : data.state === "playing"; }
@@ -1078,11 +1104,12 @@ function renderStatus() {
   $("t_prog").hidden = !live || !TP.len; $("t_pr").classList.toggle("seek", ctl && !!rn.can_seek);
   $("t_tc").hidden = !ctl || !live; $("t_pp").innerHTML = ico(TP.run ? "pause" : "play", 26); $("t_pp").setAttribute("aria-label", TP.run ? T.pauseB : T.playB);
   $("t_prev").disabled = !can.prev; $("t_next").disabled = !can.next;
-  $("t_cont").hidden = !ctl || live; $("t_cont").innerHTML = ico("play", 18) + "<span></span>"; $("t_cont").classList.toggle("wait", TP.wait); $("t_cont").querySelector("span").textContent = TP.wait ? fmt(T.dacW, data.play_wait ? mmss(data.play_wait) : "…") : T.goOn;
+  $("t_cont").hidden = !ctl || live || !!P; $("t_cont").innerHTML = ico("play", 18) + "<span></span>"; $("t_cont").classList.toggle("wait", TP.wait); $("t_cont").querySelector("span").textContent = TP.wait ? fmt(T.dacW, data.play_wait ? mmss(data.play_wait) : "…") : T.goOn;
   if (TP.wait) $("t_cont").querySelector("svg").outerHTML = "<i class=\"spin1\"></i>";
-  set("t_sub", !live && !TP.wait && rn && rn.pos >= 1 ? fmt(T.lastAt, mmss(rn.pos)) : ""); paintTrack();
+  $("t_prev").setAttribute("aria-label", P ? T.phStart : T.prevB);
+  set("t_sub", P ? (P.waiting ? T.phWait : phText(P)) : !live && !TP.wait && rn && rn.pos >= 1 ? fmt(T.lastAt, mmss(rn.pos)) : ""); paintTrack();
   $("t_pair").hidden = !(R && R.seen && !R.paired) || bl; set("t_pair", T.pairHint); $("t_mus").hidden = !(R && R.paired && R.zone) || bl;
-  renderChain(c, on, rate); renderPills(c, n, bl);
+  renderChain(c, on, rate); renderPills(c, n, bl); renderSig();
   // volume
   const sl = $("vslider"); set("vol_max", fmt(T.volMax, String(Number(data.vol_max)).replace("-", "−")));
   sl.min = data.vol_min; sl.max = data.vol_max;
@@ -1113,7 +1140,7 @@ function renderChain(c, on, rate) {
   const dac = c.dac_correction || (groupOf(data.active) || {}).title || "";
   const bad = oe ? (oe.state === "bridge_missing" ? T.cBridge : oe.state === "dac_busy" ? T.cBusy : T.cOff) : "";
   const N = [
-    { g: "source", k: T.cSrc, s: src ? src.replace(" kHz", "").replace(" bit", "").replace(" / ", "/") : "—", d: src || T.cIdle, m: src && rn_() ? T.cRoon : "" },
+    { g: "source", k: T.cSrc, s: src ? src.replace(" kHz", "").replace(" bit", "").replace(" / ", "/") : "—", d: src || T.cIdle, m: !src ? "" : data.phone ? phText(data.phone) : rn_() ? T.cRoon : "" },
     { k: T.cTone, s: P && tone ? P.name + " + EQ" : color.length ? color[0] : conv ? T.cConv : T.eqOff + (e.phones && !e.phones.on ? T.cPhOff : ""), c: color.length || conv ? "mod" : "", d: color.join(" + ") || (conv ? mx : T.eqOff), g: "tone",
       m: [conv && color.length ? T.cConv + " " + mx : "", !conv && mx && mx !== "HP" ? mx : ""].filter(Boolean).join(" · ") },
     { g: "filter,f1,apod", k: T.cFil, s: used ? fxName(used) : T.cBySrc, d: used ? fxName(used) : T.cBySrc, m: [[FT.one, c.f1], [FT.nx, c.fn]].map(([l, x]) => l + (ZH ? "：" : ": ") + x).join("\n"), c: has("f1") || has("fn") ? "mod" : "" },
@@ -1124,6 +1151,7 @@ function renderChain(c, on, rate) {
     if (sm) { v.querySelector("small").textContent = x.k; } else { v.querySelector("span").textContent = x.k; const q = document.createElement("button"); q.className = "qq"; q.textContent = "?"; q.dataset.g = x.g; v.querySelector("span").appendChild(q); const b = v.querySelector("b"); b.textContent = x.d; if (x.m) { const s = document.createElement("small"); s.textContent = x.m; b.appendChild(s); } } el.appendChild(v); } if (sm) N.forEach((x, i) => twoLines(el.children[i].querySelector("b"), x.s)); };
   put($("ch_n"), true); if (!$("ch_d").hidden) put($("ch_d"), false); renderChain.open = () => put($("ch_d"), false);
 }
+const phText = p => T.phFrom + (T.phApps[p.app] ? " · " + T.phApps[p.app] : "");
 const rn_ = () => data.roon && data.roon.now;
 const dacShort = t => t ? (ZH ? " " : "") + t.replace(/^.*?·\s*/, "").replace(/\s*[（(].*$/, "") : T.dacName;      // "Headphones · Desk DAC (USB)" -> Desk DAC
 const groupOf = (name, list) => (list || data.groups || []).find(g => (name || "").startsWith(g.prefix));
@@ -1173,11 +1201,11 @@ setInterval(() => { if (!document.hidden && data && !data.down && TP.run) paintT
   w.addEventListener("pointercancel", () => { TP.drag = null; paintTrack(); });
   w.addEventListener("pointerup", async () => {
     if (TP.drag === null) return; const p = Math.min(TP.drag, TP.len - 1); TP.pos = p; TP.at = Date.now(); TP.drag = null; paintTrack();
-    try { const r = await api("/api/loop", { action: "seek", start: Math.round(p) }); if (!r.ok) toast(errText(r), true); } catch (e) {} setTimeout(refresh, 900);
+    try { const r = data.phone ? await api("/api/phone", { cmd: "seek", pos: Math.round(p) }) : await api("/api/loop", { action: "seek", start: Math.round(p) }); if (!r.ok) toast(errText(r), true); } catch (e) {} setTimeout(refresh, 900);
   });
 })();
 async function playCmd(cmd) {
-  try { const r = await api("/api/play", { cmd }); if (!r.ok) toast(errText(r), true); else if (r.waiting) toast(T.dacWT); } catch (e) { if (e.message !== "pin") toast(T.offline, true); }
+  try { const r = await api(data.phone ? "/api/phone" : "/api/play", { cmd }); if (!r.ok) toast(errText(r), true); else if (r.waiting) toast(T.dacWT); } catch (e) { if (e.message !== "pin") toast(T.offline, true); }
   setTimeout(refresh, 500); setTimeout(refresh, 2000);
 }
 $("t_pp").onclick = () => playCmd(TP.run ? "pause" : "play"); $("t_cont").onclick = () => playCmd(TP.wait ? "pause" : "play");
@@ -1311,7 +1339,7 @@ async function refresh() {
       set("hqpstart", r.dac_wait ? T.cancelWait : r.stuck ? T.restartHqp : T.hqpStart); $("outwarn").hidden = true; $("hqpstart").dataset.wait = r.dac_wait ? "1" : "";
       clearTimeout(refresh.w); if (r.dac_wait || r.starting) refresh.w = setTimeout(refresh, 2500); set("st", T.stopped); $("st").className = "badge";
       topPlain(); $("track").hidden = true; $("powerbox").hidden = !r.power; $("spd").hidden = true;
-      renderPending(r.pending, r.sleep_failed); renderWsh(r.vst);
+      renderPending(r.pending, r.sleep_failed); renderWsh(r.vst); renderCast(r.cast);
       data = { profiles: r.profiles || [], groups: r.groups, systems: r.systems, last: r.active, bridges: r.bridges || {}, active: "", state: "stopped",
                matrix: { list: [], current: "" }, toggles: r.toggles || {}, down: true, eq: r.eq };
       renderGroups(); renderAB(); renderEQ(); return;
@@ -1323,7 +1351,7 @@ async function refresh() {
     const oe = r.output_error; $("outwarn").hidden = !oe;
     if (oe) set("outwarn", fmt((T.outErr[oe.state] || oe.state), oe.name || "?").replace("{d}", dacShort((groupOf(r.active, r.groups) || {}).title)));
     renderPending(r.pending, r.sleep_failed);
-    data = r; renderStatus(); renderWsh(r.vst); renderGroups(); renderAB(); renderEQ();
+    data = r; renderStatus(); renderWsh(r.vst); renderCast(r.cast); renderGroups(); renderAB(); renderEQ();
   } catch (e) { if (e.message !== "pin") set("cur", T.offline); }
 }
 
@@ -1420,7 +1448,7 @@ function closeSide() {
   if (history.state && history.state.sheet) history.back();
   renderEQ(); renderAB();
 }
-window.addEventListener("popstate", ev => { if (PH.skip) PH.skip = false; else if (EA.skip) EA.skip = false; else if (FX.skip) FX.skip = false; else if (FX.open) fxClose(true); else if (MU.open) muBackKey(ev); else if (EA.open) earClose(true); else if (PH.open) phClose(true); else closeSide(); });
+window.addEventListener("popstate", ev => { if (AR.skip) AR.skip = false; else if (PH.skip) PH.skip = false; else if (EA.skip) EA.skip = false; else if (FX.skip) FX.skip = false; else if (AR.open) arClose(true); else if (FX.open) fxClose(true); else if (MU.open) muBackKey(ev); else if (EA.open) earClose(true); else if (PH.open) phClose(true); else closeSide(); });
 function renderSheet() {
   const s = EQP.side; if (!s) return;
   if (data.blind) return closeSide();
@@ -1471,7 +1499,7 @@ function renderEQ() {
   const e = data && data.eq, box = $("eqbox");
   box.hidden = !e; if (!e) return;
   eqBuild();
-  const spec = eqSpec(), d = eqParse(spec), side = EQP.side, on = true, saved = EQP.edit === null && !e.on ? e.spec : "", bl = !!data.blind, live = eqLive();
+  const spec = eqSpec(), d = eqParse(spec), side = EQP.side, on = true, saved = EQP.edit === null && !(e.on && e.spec) ? e.spec || e.last || "" : "", bl = !!data.blind, live = eqLive();
   $("eq_need").hidden = e.ok; $("eq_body").hidden = !e.ok;
   $("eq_inst").hidden = !!e.skip; $("eq_back").hidden = !e.skip; set("eq_nt", e.skip ? T.eqSkip : T.eqNeed);
   if (e.skip) { const b = eqBack(); set("eq_back", b ? fmt(T.eqRet, b) : T.eqRet0); }
@@ -1504,7 +1532,7 @@ function renderEQ() {
   const why = gen ? T.eqWhy[gen[0].id] : hit && T.eqWhy[hit.id];
   set("eq_nn", !spec || !on ? T.eqTop[1] : eqLabel(spec).replaceAll(" + ", " · ") === eqDesc(spec) ? T.eqMixed : eqLabel(spec));
   $("eq_ns").innerHTML = "<span></span><small></small>"; const [s1, s2] = $("eq_ns").children;
-  s1.textContent = !spec ? (phOn ? T.eqNowPh : T.eqNowOff) + (saved && !side ? fmt(T.eqBack, eqLabel(saved)) : "") : why || eqDesc(spec); s2.textContent = why && spec && on ? eqDesc(spec) : ""; s1.style.margin = 0;
+  s1.textContent = !spec ? (phOn ? T.eqNowPh : T.eqNowOff) + (side ? "" : saved ? fmt(T.eqBack, eqLabel(saved)) : T.eqPick) : why || eqDesc(spec); s2.textContent = why && spec && on ? eqDesc(spec) : ""; s1.style.margin = 0;
   earRender(d);
   const hot = ph && ph.on && e.speakers && ph.boost && (ph.boost[0] >= 6 ? fmt(T.phHotB, Math.round(ph.boost[0])) : ph.boost[1] >= 6 ? fmt(T.phHotT, Math.round(ph.boost[1])) : "");
   $("ph_pick").querySelector("b").textContent = ph ? ph.name : T.phNone;
@@ -1516,7 +1544,7 @@ function renderEQ() {
   // bypass
   const by = $("eq_by"), act1 = !!spec && on; by.hidden = !!side;
   [...by.children].forEach((b, i) => { b.textContent = T.eqTop[i]; b.className = act1 === !i ? "on" : ""; });
-  by.children[0].disabled = !spec && !saved; by.children[0].onclick = () => { if (!act1 && EQP.edit === null) eqDo({ on: true }); };
+  by.children[0].onclick = () => { if (act1 || EQP.edit !== null) return; if (saved) return eqDo({ on: true }); toast(T.eqPick2); $("eq_gz").scrollIntoView({ block: "center", behavior: "smooth" }); };
   by.children[1].onclick = () => { if (act1 && EQP.edit === null) eqDo({ on: false }); };
   // knobs and switches
   for (const b of $("eq_kg").children) {
@@ -1637,6 +1665,7 @@ async function muTracks(ts) {
   if (!ts) { let r; try { r = await api("/api/tracks"); } catch (e) { return; } if (!r.ok || !MU.open || MU.tab !== "tracks") return; ts = r.tracks; }
   const B = $("mu_b"), L = $("mu_l"); B.innerHTML = L.innerHTML = "";
   const add = document.createElement("button"); add.className = "wide start"; add.textContent = T.tkAdd; add.onclick = async () => {
+    if (data && data.phone) return toast(T.tkPhone, true);
     const lp = data && data.roon && data.roon.loop, n = await ask(lp ? fmt(T.tkNoteL, mmss(lp.start) + "–" + mmss(lp.end)) : fmt(T.tkNote, mmss(TP.pos + (TP.run ? (Date.now() - TP.at) / 1000 : 0))), { input: true, ok: T.tkSave }); if (n === null) return;
     const r = await muDo("/api/tracks", { do: "add", note: n }); if (r.ok) { toast(T.phSaved); muTracks(r.tracks); } };
   const lp = document.createElement("button"); lp.textContent = T.tkLoop; lp.className = MU.keep ? "on" : ""; lp.onclick = () => { MU.keep = !MU.keep; localStorage.setItem("tkLoop", MU.keep ? "1" : "0"); lp.className = MU.keep ? "on" : ""; }; B.append(add, lp);
@@ -1784,7 +1813,7 @@ for (const [h, k] of MUH) { const b = document.createElement("button"); b.datase
 let muT = null; $("mu_q").oninput = () => { clearTimeout(muT); muT = setTimeout(() => { const s = $("mu_q").value.trim(); if (s.length < 2 && !/[^\x00-\x7f]/.test(s)) return; MU.h = "search"; muMark(); MU.busy = false; MU.q = s; muGo("search", { input: s, pop_all: true }); }, 500); };
 // what is playing, at the foot of the window
 function muBar() {
-  const n = data && data.roon && data.roon.now, on = MU.open && !!n && !data.blind; $("mu_np").hidden = !on; if (!on) return;
+  const n = data && (data.phone || data.roon && data.roon.now), on = MU.open && !!n && !data.blind; $("mu_np").hidden = !on; if (!on) return;
   setCover($("np_c"), n.image, 200); set("np_t", n.title); set("np_a", n.artist); const p = TP.run || TP.wait ? "pause" : "play"; if ($("np_p").dataset.s !== p) { $("np_p").dataset.s = p; $("np_p").innerHTML = ico(p, 22); $("np_p").setAttribute("aria-label", p === "pause" ? T.pauseB : T.playB); }
   if (!$("np_n").children.length) $("np_n").innerHTML = $("t_next").innerHTML; $("np_n").disabled = !((data.roon.can || {}).next);
 }
@@ -1874,6 +1903,77 @@ function earClose(back) {
 }
 $("ea_go").onclick = earOpen; $("ea_x").onclick = () => earClose(); $("ears").onclick = e => { if (e.target === $("ears")) earClose(); };
 brand($("ea_ic"), "mit"); set("ea_t", T.eqk.vs[0]); set("ea_b", T.eqk.vs[0]); set("ea_s", T.eqk.vs[1]); set("ea_wt", T.eaWhyT); set("ea_ct", T.eaCrT); set("ea_tr", T.eaTr);
+
+// ---------- what the phone's song really is (worked out by songcheck.py)
+const AR = { open: false, skip: false, no: 0, curve: null, key: "", row: "" };
+const arNow = () => { const P = data && data.phone; return !P || data.blind ? null : P.file || (P.waiting ? { state: "wait", next: true } : null); };
+const arNum = v => String(v).replace("-", "−"), arHz = f => f.rate ? f.rate / 1000 : "", arRoom = f => f.tp == null ? null : Math.round((-f.tp - data.volume) * 10) / 10;
+const arSrc = f => f.fmt + " " + (f.lossy ? f.kbps ? f.kbps + "k" : arHz(f) : (f.bits ? f.bits + "/" : "") + arHz(f));
+const arPad = f => f.state === "ok" && !f.lossy && f.real_bits > 0 && f.real_bits < f.bits;
+function arLook(f) {                       // [word for the row, red?, headline, note under the curve]
+  const A = T.arc, n = x => fmt(x, f.cut);
+  if (f.next || f.state === "wait" && !f.lossy) return ["…", false, A.hWait, A.busy];
+  if (f.lossy) return [A.lossy, true, fmt(A.hLossy, arSrc(f)), A.nLossy];
+  if (f.state !== "ok") return [f.conv ? A.ll : A.none, false, f.conv ? A.hClean : A.hNone, ""];
+  if (f.look === "lossy") return [A.fake, true, A.hFake, n(A.nFake)];
+  if (f.look === "up") return [A.up, false, A.hUp, n(A.nUp)];
+  if (arPad(f)) return [fmt(A.pad, f.real_bits), false, fmt(A.hPad, f.bits + " bit").replace("{m}", f.real_bits + " bit"), f.look === "doubt" ? n(A.nDoubt) : A.nClean];
+  return f.look === "doubt" ? [A.doubt, false, A.hDoubt, n(A.nDoubt)] : [A.clean, false, A.hClean, A.nClean];
+}
+const arDr = d => T.arc.dr[d <= 5 ? 0 : d <= 7 ? 1 : d <= 9 ? 2 : d <= 13 ? 3 : 4], arRoomW = r => T.arc.rooms[r < 0 ? 0 : r < 1 ? 1 : 2];
+function renderSig() {
+  const f = arNow(), A = T.arc, el = $("sig"); el.hidden = !f; if (!f) { AR.row = ""; if (AR.open) arClose(); return; }
+  const L = arLook(f), r = arRoom(f), w = f.next || f.state === "wait", cells = [[A.src, f.next ? "…" : arSrc(f)]];
+  if (w || f.dr != null) cells.push([A.dyn, w ? "…" : "DR " + f.dr]); if (w || r != null) cells.push([A.room, w ? "…" : arNum(r.toFixed(1)) + " dB", r < 0]); cells.push([A.look, L[0], L[1]]);
+  const key = JSON.stringify(cells); if (key !== AR.row) {
+    AR.row = key; el.setAttribute("aria-label", A.t); el.replaceChildren(...cells.map(([k, v, bad]) => { const s = document.createElement("span"); s.className = bad ? "bad" : ""; s.innerHTML = "<small></small><b></b>"; s.firstChild.textContent = k; s.lastChild.textContent = v; return s; }));
+  }
+  if (AR.open && !f.next) arDraw(f);
+}
+function arOpen() {
+  if (!arNow()) return; AR.open = true; AR.key = ""; set("arc_t", T.arc.t); $("arcs").hidden = false; document.body.classList.add("sheeted"); history.pushState({ arcs: 1 }, ""); $("arc_b").scrollTop = 0; renderSig();
+}
+function arClose(back) {
+  if (!AR.open) return; AR.open = false; $("arcs").hidden = true; if (!EQP.side) document.body.classList.remove("sheeted");
+  if (!back && history.state && history.state.arcs) { AR.skip = true; history.back(); }
+}
+async function arCurve(no) {
+  let r; try { r = await api("/api/phone", { cmd: "curve" }); } catch (e) { return; }
+  if (r.ok && r.no === no && r.curve) { AR.no = no; AR.curve = r.curve; AR.key = ""; renderSig(); }
+}
+function arPlot(f) {
+  const c = AR.curve, W = 340, H = 134, top = f.rate / 2, x = h => 30 + h / top * (W - 36), y = d => 8 + Math.min(-d, 130) / 130 * (H - 30), step = top > 60000 ? 20000 : top > 30000 ? 10000 : 5000;
+  let g = "", d = ""; c.forEach((v, i) => { d += (i ? "L" : "M") + x(i * 250 + 125).toFixed(1) + " " + y(v).toFixed(1); });
+  for (const v of [0, -60, -120]) g += `<line x1="30" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v) + 4}">${arNum(v)}</text>`;
+  for (let h = step; h < top - 500; h += step) g += `<text x="${x(h)}" y="${H - 5}" text-anchor="middle">${h / 1000}k</text>`;
+  if (f.cut && !f.lossy) g += `<line x1="${x(f.cut * 1000)}" x2="${x(f.cut * 1000)}" y1="8" y2="${H - 22}" stroke="var(--err)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x(f.cut * 1000) - 6}" y="${H - 34}" text-anchor="end" style="fill:var(--err);font-weight:600">${f.cut} kHz</text>`;
+  const b = document.createElement("div"); b.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.arc.curve}">${g}<path d="${d}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"/><line class="hl" y1="8" y2="${H - 22}" stroke="var(--dim)" visibility="hidden"/><text class="ht" x="${W - 6}" y="20" text-anchor="end"></text></svg>`;
+  const s = b.firstChild, hl = s.querySelector(".hl"), ht = s.querySelector(".ht"), off = () => { hl.setAttribute("visibility", "hidden"); ht.textContent = ""; };
+  s.onpointermove = s.onpointerdown = e => {
+    const q = s.getBoundingClientRect(), i = Math.floor(((e.clientX - q.left) / q.width * W - 30) / (W - 36) * top / 250); if (i < 0 || i >= c.length) return off();
+    hl.setAttribute("x1", x(i * 250 + 125)); hl.setAttribute("x2", x(i * 250 + 125)); hl.setAttribute("visibility", "visible"); ht.textContent = i / 4 + " kHz · " + arNum(Math.round(c[i])) + " dB";
+  };
+  s.onpointerleave = off; return s;
+}
+function arDraw(f) {
+  const P = data.phone, A = T.arc, r = arRoom(f), L = arLook(f), key = JSON.stringify([P.no, P.title, f, data.volume, AR.no === P.no]); if (key === AR.key) return; AR.key = key;
+  if (f.state === "ok" && AR.no !== P.no) arCurve(P.no);
+  const box = $("arc_b"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const row = (k, v, bad, sm) => { const e = el("div", "rw"); e.append(el("span", "", k), el("b", bad ? "bad" : "", v)); if (sm) e.firstChild.append(el("small", "", sm)); return e; };
+  const sec = (name, ...a) => { const e = el("section"); e.append(el("h4", "", name), ...a.filter(Boolean)); return e; };
+  const good = !L[1] && f.state === "ok", h = el("h3", L[1] || r < 0 ? "bad" : "", [L[2], good && f.look === "clean" && !arPad(f) && f.dr != null ? arDr(f.dr) : "", r != null && (good || r < 0) && (f.look === "clean" && !arPad(f) || r < 0) ? arRoomW(r) : ""].filter(Boolean).join(A.sep));
+  const out = [h, el("div", "who", [P.title, P.artist].filter(Boolean).join(" · "))];
+  out.push(sec(A.s1, row(A.file, [f.fmt, [f.bits ? f.bits + " bit" : "", f.rate ? arHz(f) + " kHz" : ""].filter(Boolean).join(" / "), f.ch === 1 ? A.mono : ""].filter(Boolean).join(" ")),
+    f.kbps ? row(A.rate, f.kbps + " kbit/s" + (f.vbr ? A.vbr : "")) : null, arPad(f) ? row(A.real, f.real_bits + " bit") : null,
+    f.state === "ok" && f.fmt === "FLAC" ? row(A.sum, f.md5 == null ? A.sum0 : f.md5 ? A.sumY : A.sumN, f.md5 === false) : null, row(A.way, f.conv ? A.wayN : A.wayY)));
+  if (f.dr != null) {
+    const big = el("div", "big"), mt = el("div", "mt"), ax = el("div", "ax"), i = el("i"); big.append(el("b", "", "DR " + f.dr), el("span", "", arDr(f.dr))); i.style.width = Math.min(100, f.dr * 5) + "%"; mt.append(i); ax.append(el("span", "", A.drL), el("span", "", A.drR));
+    out.push(sec(A.s2, big, mt, ax, row(A.lufs, arNum(Number(f.lufs).toFixed(1)) + " LUFS"), f.tp != null ? row(A.tp, (f.tp > 0 ? "+" : "") + arNum(f.tp) + " dB") : null, r != null ? row(fmt(A.roomV, arNum(data.volume)), arNum(r.toFixed(1)) + " dB", r < 0, A.roomE) : null, r < 0 ? el("p", "", fmt(A.down, arNum(-f.tp))) : null));
+  }
+  if (f.state === "wait") out.push(el("p", "", A.busy)); else if (f.state === "ok") out.push(sec(A.s3, AR.no === P.no ? arPlot(f) : null, el("p", "", L[3])));
+  box.replaceChildren(...out);
+}
+$("sig").onclick = arOpen; $("arc_x").onclick = () => arClose(); $("arcs").onclick = e => { if (e.target === $("arcs")) arClose(); };
 
 // ---------- headphone corrections (OPRA library)
 const PH = { open: false, timer: null, token: 0 };
@@ -2741,10 +2841,10 @@ function setCover(img, key, size) {       // fetched with the PIN header, kept a
 let PG = null, drag = null;               // PG: { pos, at, playing, length, loop, seek }; drag: { k, start, end, moved }
 function renderHero() {
   if (!data) return;
-  const r = data.roon && data.roon.now, n = data.now || {}, title = r ? r.title : n.song || n.title, bl = data.blind;
+  const P = data.phone, r = !P && data.roon && data.roon.now, n = data.now || {}, title = P ? P.title : r ? r.title : n.song || n.title, bl = data.blind;
   $("hero").hidden = !title || (data.state === "stopped" && !SW); $("abbox").classList.toggle("playing", data.state === "playing");
   if (title) {
-    const [bg, art] = $("hero").querySelectorAll("img"); setCover(bg, r && r.image, 200); setCover(art, r && r.image, 600);
+    const [bg, art] = $("hero").querySelectorAll("img"); const im = (P || r || {}).image; setCover(bg, im, 200); setCover(art, im, 600);
     set("h_title", title); set("h_artist", (r ? [r.artist, r.album] : [n.artist, n.album]).filter(Boolean).join(" · "));
     set("h_chip", SW ? T.hSw : bl ? (bl.abx ? T.hAbx : T.hBlind) : T.abModes[abMode]);
     const o = data.output || {}, out = bl && abKind === "dsp" ? "?" : o.kind === "idle" || o.kind === "blind" ? "" : (o.text || "").replace(/ \(.*\)$/, "");
@@ -2757,7 +2857,7 @@ function renderHero() {
     if (PG && PG.title === title && PG.playing && playing && !SW) {      // smooth out small corrections
       const shown = PG.pos + (now - PG.at) / 1000; if (Math.abs(shown - pos) < 0.8) pos = shown + (pos - shown) * 0.25;
     }
-    PG = { title, pos, at: now, playing, length: len, loop: cutWait || (data.roon && data.roon.loop), seek: !!(r && r.can_seek) };
+    PG = { title, pos, at: now, playing, length: len, loop: cutWait || (!P && data.roon && data.roon.loop), seek: !!(r && r.can_seek) };
     paintPg();
   }
 }
@@ -2974,7 +3074,7 @@ async function savePrefs(o) {
 }
 $("r_mode").onchange = () => savePrefs({ ready_mode: $("r_mode").value });
 $("r_prof").onchange = () => savePrefs({ ready_profile: $("r_prof").value });
-$("powerbox").addEventListener("toggle", () => { if ($("powerbox").open) { renderReady(); renderEco(); } });
+$("powerbox").addEventListener("toggle", () => { if ($("powerbox").open) { renderReady(); renderEco(); renderCast(); } });
 
 // ---------- power
 async function powerAct(action, q, okMsg, minutes) {
@@ -2989,6 +3089,14 @@ function renderEco() {
   b.classList.toggle("on", on); b.setAttribute("aria-checked", on); b.setAttribute("aria-label", T.eco);
   set("eco_st", data.state !== "playing" ? T.ecoS.idle : c.fast ? T.ecoS.fast : c.trying ? T.ecoS.test : T.ecoS.low); set("eco_h", T.ecoH[on ? 1 : 0]);
 }
+function renderCast(c) {
+  if (c !== undefined) renderCast.c = c; c = renderCast.c; $("castrow").hidden = $("cast_h").hidden = !c; if (!c || !extras.prefs) return;
+  const on = extras.prefs.cast !== false, b = $("cast"); b.classList.toggle("on", on); b.setAttribute("aria-checked", on); b.setAttribute("aria-label", T.cast);
+  const deaf = on && c.up && !c.hq && data && !data.down;            // HQPlayer runs, but its own renderer does not answer
+  set("cast_st", !on ? T.castS.off : c.other ? T.castS.other : !c.up ? T.castS.wait : c.hq ? T.castS.yes : deaf ? T.castS.deaf : T.castS.no);
+  set("cast_h", deaf ? T.castH[3] : T.castH[on ? 1 : 0] + (on && c.up && !c.ffmpeg ? T.castH[2] : ""));
+}
+set("l_cast", T.cast); $("cast").onclick = async () => { await savePrefs({ cast: !(extras.prefs && extras.prefs.cast !== false) }); renderCast(); };
 set("l_eco", T.eco); $("eco").onclick = async () => { await savePrefs({ eco: !(extras.prefs && extras.prefs.eco) }); renderEco(); };
 $("p_sleep").onclick = () => powerAct("sleep", T.sleepQ, T.sleepOk);
 $("p_restart").onclick = () => powerAct("restart", T.restartQ, T.restartOk);

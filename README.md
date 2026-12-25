@@ -4,11 +4,11 @@
 
 An unofficial **HQPlayer remote control** for your phone. Switch systems and convolutions, choose filters by how they sound, shape the tone, compare in a blind test, browse **Roon** and switch the PC off. It runs in the phone's browser and controls **HQPlayer Desktop** on Windows; nothing has to be installed on the phone. An Android app is optional.
 
-**[Download](https://github.com/masa17188/hqplayer-remote/releases/latest)** · **[Manual with screenshots (PDF)](https://github.com/masa17188/hqplayer-remote/blob/main/docs/HQP-Remote-Manual-v1.2.0-EN-ZH.pdf)**
+**[Download](https://github.com/masa17188/hqplayer-remote/releases/latest)** · **[Manual with screenshots (PDF)](https://github.com/masa17188/hqplayer-remote/blob/main/docs/HQP-Remote-Manual-v1.2.0-EN-ZH.pdf)** (written for 1.2.0; phone casting is explained [below](#phone-casting-qq-music-bilibili-and-other-dlna-apps))
 
 ![HQP Remote: now playing, convolution switching and the Roon library](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/1-play.jpg)
 
-Version 1.2.0 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
+Version 1.2.1 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
 
 > Not affiliated with Signalyst, Roon Labs or any other company named here. All names and trademarks belong to their owners.
 
@@ -17,10 +17,11 @@ Version 1.2.0 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT li
 - **Systems**: your saved profiles as buttons, grouped by system (speakers, headphones …), with live convolution switching and cross-feed strength where your profile has them.
 - **Playback settings**: PCM / SDM, output rate, listening plans, and every filter and modulator with a readable name, the manual's rating and the speed measured on *your* PC.
 - **Tone EQ**: 15 kinds of music and recordings in three strengths, a Master Curve with six knobs, space effects, fixes for old recordings, night loudness. No restart.
-- **Analog Workshop** (new in 1.2): live VST effects between Roon and HQPlayer. Tubes, tape, vinyl, a gramophone and dynamic correction, with level matching and a blind test. See [below](#analog-workshop-live-vst-effects).
+- **Analog Workshop** (new in 1.2): live VST effects in front of HQPlayer, for Roon and for songs cast from a phone. Tubes, tape, vinyl, a gramophone and dynamic correction, with level matching and a blind test. See [below](#analog-workshop-live-vst-effects).
+- **Phone casting** (new in 1.2.1): songs from QQ Music, Bilibili and other DLNA apps play through HQPlayer, and the page shows what the file really is. See [below](#phone-casting-qq-music-bilibili-and-other-dlna-apps).
 - **Headphone calibration**: more than 6000 headphones from the open OPRA library, or your own EQ text.
 - **Legendary Ears**: hear music with the ears of well-known dummy heads, or from the chair of a broadcaster's control room.
-- **Compare**: A/B, blind test and ABX for convolutions, EQ, filters, modulators, PCM against DSD. Equal gaps, matched loudness, a repeated passage and an honest statistical result.
+- **Compare**: A/B, blind test and ABX for convolutions, EQ, filters, modulators, PCM against DSD. Equal gaps, a repeated passage and an honest statistical result. Loudness is matched for EQ and for PCM against DSD, not for convolutions.
 - **Roon** (optional): queue, library, search, playlists, test tracks and a listening history.
 - **Timers, scenes and PC power**: sleep timer, weekly timers, one-tap scenes, sleep / restart / shut down, energy saver.
 - Four looks (Scientific HiFi, Gold & Marble, Champagne, Jade & Silver), English and Chinese.
@@ -40,16 +41,17 @@ Version 1.2.0 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT li
 ## Requirements
 | | |
 |---|---|
-| PC | Windows 10 or 11 (64-bit) with **HQPlayer Desktop 5 or 6** (developed and tested with 6.4.2 on Windows 11) |
+| PC | Windows 10 or 11 (64-bit) with **HQPlayer Desktop 5 or 6** (developed and tested with 6.3.1 on Windows 11) |
 | Phone | any current browser, on the same network as the PC |
 | Roon functions (optional) | a Roon server in the same network |
-| Analog Workshop (optional) | Roon with "Squeezebox Support" switched on; HQPlayer and HQP Remote on the same PC |
+| Phone casting (optional) | HQPlayer Desktop 6; **ffmpeg** for AAC songs, videos and the file check |
+| Analog Workshop (optional) | Roon with "Squeezebox Support" switched on, or phone casting; HQPlayer and HQP Remote on the same PC |
 | Power-on from the phone (optional) | the Android app from Releases, Wake-on-LAN and a wired PC |
 
-Python and Node.js come with the download; nothing else has to be installed.
+Python and Node.js come with the download; apart from the optional ffmpeg nothing else has to be installed.
 
 ## Install
-1. Download **HQP-Remote-v1.2.0.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
+1. Download **HQP-Remote-v1.2.1.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
 2. Double-click **install.bat** and choose **Yes** when Windows asks. That lets your phone connect, in your home network only. The service starts, and from now on it starts with Windows.
 3. **Scan the QR code** that opens in the browser with your phone, then add the page to the home screen.
 
@@ -75,12 +77,16 @@ The EQ and convolution in HQPlayer are fixed curves. VST plugins can react to th
 
 `Roon → zone "VST" → Analog Workshop → HQPlayer (your EQ, convolution, upsampling) → DAC`
 
+`Phone app → HQPlayer Phone → Analog Workshop → HQPlayer → DAC`
+
 <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg" width="49%" alt="Poster: the Analog Workshop for HQPlayer, signal path, four stations and six recommended sets"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg" width="49%" alt="Poster: tube, tape, vinyl and dynamic EQ controls, blind test and combining effects on the phone"></a>
 
 Everything it needs is in the download. Open **Analog Workshop** on the phone, start it, then once in Roon:
 1. **Settings → Setup**: switch **Enable Squeezebox Support** to Yes.
 2. **Settings → Audio**: find **HQP Remote**, enable it and name it **VST**.
 3. Choose the zone **VST** and play something. Your usual HQPlayer zone still plays without the workshop.
+
+Only casting from a phone? Then skip these three steps: with [phone casting](#phone-casting-qq-music-bilibili-and-other-dlna-apps) on and an effect switched on, the songs you cast pass through the workshop by themselves.
 
 | Station | Included, ready to use | Free, from the author's website |
 |---|---|---|
@@ -96,6 +102,24 @@ Everything it needs is in the download. Open **Analog Workshop** on the phone, s
 - Roon sends this zone PCM up to 192 kHz; higher rates and DSD are converted by Roon first. For bit-perfect DSD use your usual HQPlayer zone.
 - Changes are heard after about 2–3 seconds, and the workshop needs roughly 350 MB of memory. It opens no port to the network. It is off until you start it; "Stop the workshop" switches it off again.
 - The dynamic EQ needs a processor with AVX2 (most from 2014 on).
+
+## Phone casting: QQ Music, Bilibili and other DLNA apps
+Tap the cast button in a music app on your phone, choose **HQPlayer Phone**, and the song plays through HQPlayer with your EQ, convolution and upsampling.
+
+HQPlayer has a DLNA renderer of its own. Some phone apps describe their songs incompletely, though (QQ Music, for example, labels FLAC files as Ogg), and HQPlayer then refuses them. HQP Remote puts the description right and hands the song on.
+
+**Switch it on**: on the page, open **PC power** → **Phone casting**. It is off until you do.
+
+- **Now playing** shows title, cover and progress of the cast song, with pause, seek, "from the beginning" and "next".
+- **Source file**: tap the row under the song. It shows the real format, whether the FLAC checksum is right, dynamics (DR), loudness, true peak and headroom, and whether the treble looks like a lossy or upsampled file. That last point is a hint, not proof: a good AAC file or a high variable bit rate cannot be recognised.
+- **The app decides about the quality.** In our tests QQ Music sent mostly FLAC, up to 24-bit/48 kHz. NetEase Cloud Music always sent 320k MP3, whatever quality was chosen in the app.
+- FLAC, MP3 and WAV are passed on unchanged while no effect of the Analog Workshop is on. AAC songs and videos have to be converted to WAV, and "Source file" has to decode the song; both need **ffmpeg**, which is not included. Install it with `winget install Gyan.FFmpeg`. Without it, FLAC and MP3 still play, but only their format is shown.
+- **Volume**: a phone can turn it down, and up again only to the level you set on the page. While Roon is playing, stop and volume from the phone are ignored.
+- "Next" is quick with QQ Music. Other apps may first wait for the end of the song.
+- **With the Analog Workshop**: while it runs and an effect is on, cast songs go through it, then through HQPlayer as usual. Title, progress, pause, seek and "next" work as before. You can switch an effect on in the middle of a song; after a few seconds and a short gap it goes on with the effect. Songs start up to about a second later, a jump takes about a second, and everything is 3 dB lower to leave headroom. FLAC, MP3 and WAV need no ffmpeg for this. Live programmes, and without ffmpeg also multichannel files, play as they are, without effects.
+- The phone and Roon share one set of effects; whichever started last is heard.
+- Tested with HQPlayer Desktop 6.3.1 and the Android apps of QQ Music, Bilibili and NetEase Cloud Music. Not tested with HQPlayer 5 or iPhones.
+- It uses TCP port 18019 and UDP port 1900, in the home network only. The PIN does not cover it: while it is on, anyone in your Wi-Fi can cast.
 
 ## Good to know
 - **Changing the profile restarts HQPlayer** (10–20 s). HQPlayer accepts the "load configuration" command only from Signalyst's own client, so HQP Remote does the same as *File → Import settings*. Filters, rates, EQ and convolutions inside a profile change without a restart; the sound only drops out for a moment.
@@ -113,6 +137,7 @@ Created from `config.example.json` by the installer. Run install.bat again after
 | `lan_only` | `true`: only devices in private networks may connect |
 | `hqplayer_exe`, `settings_dir` | empty = found automatically |
 | `control_port` | HQPlayer's control port (4321) |
+| `cast_port` | port of phone casting (18019) |
 | `allow_power` | `false` hides sleep, restart and shut down |
 | `full_speed` | `false`: never move HQPlayer to the fast cores |
 | `eq_skip` | names of matrix profiles that must stay without EQ, e.g. one for measurements |
@@ -146,7 +171,7 @@ Created from `config.example.json` by the installer. Run install.bat again after
 
 ## Safety and privacy
 - Only devices in your home network can connect. Do not forward the port to the internet; set a `pin` if others use your Wi-Fi.
-- Nothing is sent anywhere. The service goes online only for two things you ask for: the headphone library (about 13 MB, from the OPRA project on GitHub) and "Update filter descriptions" (one small file from this repository).
+- Nothing is sent anywhere. The service goes online only for two things you ask for: the headphone library (about 13 MB, from the OPRA project on GitHub) and "Update filter descriptions" (one small file from this repository). While phone casting is on, it also loads the songs from the addresses that your phone app sends.
 - Before the EQ is added, HQPlayer's settings and profiles are copied to `backup-eq-<date>` in HQPlayer's settings folder.
 
 ## Android app (optional)

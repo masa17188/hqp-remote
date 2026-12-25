@@ -110,7 +110,7 @@ class Chain:
                         else: s.give_up('HQPlayer was stopped from outside')
                 elif not st:
                     s.nodac=False
-                    if time.time()-s.page<6 and time.time()-t_idle>3: t_idle=time.time(); a,p,f=s.look(); s.other=a==2 and f
+                    if time.time()-s.page<6 and time.time()-t_idle>3: t_idle=time.time(); a,p,u=s.hq.pos(); s.other=a==2 and bool(u) and f'127.0.0.1:{s.httpport}/s/' not in u and ('phone' if re.search(r':\d+/m/\d+\.',u) else True)
             except Exception as e:
                 lost=time.time()
                 if time.time()-last>5: last=time.time(); s.log(f'HQPlayer: {type(e).__name__} {e}')
