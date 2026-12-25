@@ -43,7 +43,7 @@ class Part:
         if s.rate>192000 or not s.ch:   # the effects work up to 192 kHz and with two channels
             r=s.rate
             while r>192000: r//=2
-            s.p.kill(); s.rate=r; s.mix=not s.ch; s.ch=2; s.known.clear(); s.spawn(); s.known.wait(15)
+            q,s.p=s.p,None; q.kill(); s.rate=r; s.mix=not s.ch; s.ch=s.ch or 2; s.known.clear(); s.spawn(); s.known.wait(15)
         s.st=Stream(s.rate); s.st.marks=[-1<<60]; threading.Thread(target=s.run,daemon=True).start()
     def own(s):
         """without ffmpeg: FLAC, MP3 and WAV with the reader that comes along (pedalboard)"""

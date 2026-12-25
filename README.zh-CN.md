@@ -8,7 +8,7 @@
 
 ![HQP Remote：播放界面、切换卷积、Roon 曲库](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/zh/1-play.jpg)
 
-版本 1.2.1 · 作者 [Marcus17](https://github.com/masa17188)，多伦多 · [MIT 许可](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE)；部分数据文件有各自的许可，见[致谢和许可](#致谢和许可)
+版本 1.2.2 · 作者 [Marcus17](https://github.com/masa17188)，多伦多 · [MIT 许可](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE)；部分数据文件有各自的许可，见[致谢和许可](#致谢和许可)
 
 > 非官方软件，与 Signalyst、Roon Labs 及文中提到的其他公司没有关系。名称和商标归各自所有者。
 
@@ -25,6 +25,10 @@
 - **Roon**（可选）：队列、曲库、搜索、歌单、试音曲、播放记录。
 - **定时、场景和电源**：睡眠定时、每周定时、一键场景、睡眠 / 重启 / 关机、节能开关。
 - 四种外观（科学HIFI、金装脑放、香槟金、白玉银），中英文界面。
+
+## 1.2.2 的变化
+- **加上 EQ** 不再需要先在 HQPlayer 里设置 Matrix。以前如果从没打开过 Matrix 窗口，或者勾了简单卷积却没选文件，就会提示加不了；现在点一下就行。
+- 修复：手机投放的歌经过模拟味工坊时，如果上一首暂停期间投放助手重启过，下一首可能放不出来。
 
 ## 1.2.1 的变化，以及不用 Roon 怎么用
 Roon 是可选的。不用 Roon 时，音乐可以从手机投放过来，也可以用 HQPlayer 自己的播放列表。用 HQPlayer 自己的播放列表时，页面会显示歌名和进度，声音设置都能调，但没有播放和暂停按钮，要在电脑上的 HQPlayer 里操作。队列、曲库、搜索、歌单、试音曲、听歌记录和循环播放一段需要 Roon。
@@ -56,7 +60,7 @@ Roon 是可选的。不用 Roon 时，音乐可以从手机投放过来，也可
 下载包自带 Python 和 Node.js；除了可选的 ffmpeg，不用另外安装别的。
 
 ## 安装
-1. 从 [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) 下载 **HQP-Remote-v1.2.1.zip**，解压到固定位置，比如 `D:\HQP-Remote`。
+1. 从 [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) 下载 **HQP-Remote-v1.2.2.zip**，解压到固定位置，比如 `D:\HQP-Remote`。
 2. 双击 **install.bat**，Windows 询问时点**是**，这样手机才能连上（只允许家里的网络）。服务会马上启动，以后也随 Windows 启动。
 3. **用手机扫描**浏览器里自动打开的二维码，再把页面添加到主屏幕。
 
@@ -65,7 +69,7 @@ Roon 是可选的。不用 Roon 时，音乐可以从手机投放过来，也可
 装好以后，各做一次：
 - HQPlayer 里至少要有一套保存的配置：**File → Export settings…**，存到它打开的 `cfgs` 文件夹。
 - 用 Roon 的话：在 Roon → **设置 → 扩展** 里启用 "HQP Remote"。
-- 在手机上打开 **音色 EQ**，点 **加上 EQ**。它会先备份你的配置，再加入 EQ 并重启 HQPlayer。
+- 在手机上打开 **音色 EQ**，点 **加上 EQ**，不用先设置 HQPlayer 的 Matrix。它会先备份你的配置，再加入 EQ 并重启 HQPlayer。
 
 如果 Windows 提示“未知发布者”（程序没有购买数字签名）：点**运行**，或**更多信息 → 仍要运行**。想再看二维码，在电脑上打开 `http://127.0.0.1:8765/start`。
 
@@ -128,7 +132,7 @@ HQPlayer 自己也有 DLNA 接收功能。但有些手机 App 发来的歌曲说
 
 ## 使用前了解
 - **换配置会重启 HQPlayer**（10～20 秒）。HQPlayer 只接受官方客户端发来的"载入配置"命令，所以本程序用的是和 *File → Import settings* 一样的办法。在同一套配置里换滤波器、倍率、EQ 和卷积都不用重启，只会短暂断音。
-- HQPlayer 自带的简单 **Convolution** 页面不能和 EQ 一起用。请把卷积文件放到 **Matrix** 里（左到左、右到右）。
+- 放在 HQPlayer 简单 **Convolution** 窗口里的卷积文件不能和 EQ 一起用。请把它们放到 **Matrix** 里（左到左、右到右）。
 - 速度是在你听歌时测的，所以滤波器播放约 20 秒以后才有数字，之前显示"未测"。
 - 页面上的操作会真的改动 HQPlayer。音量大幅增加、打断音乐、关电脑之前都会先问你。
 

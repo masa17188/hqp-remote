@@ -199,6 +199,8 @@ def server(e,port):
             if not p: return s.send_error(404)
             g=p.listener(); c=e.chain
             if c.cur: c.cur.gen+=1   # HQPlayer has left Roon's stream; the effects are free
+            old=e.phone
+            if old and old is not p: old.close()   # and the song before: paused and cut off, it would not notice by itself and keep the effects
             with e.lk:
                 try:
                     if p.gen!=g: return s.send_error(409)

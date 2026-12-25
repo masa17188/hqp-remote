@@ -41,7 +41,7 @@ function Find-Python {
     }
 }
 $pyw = Find-Python
-if (-not $pyw) { Stop-Here 'Python is missing. Use HQP-Remote-v1.2.1.zip from the Releases page (it brings its own), or install Python 3.8 or newer from python.org.' '缺少 Python。请用 Releases 页面里的 HQP-Remote-v1.2.1.zip（自带 Python），或者从 python.org 安装 3.8 以上的版本。' }
+if (-not $pyw) { Stop-Here 'Python is missing. Use HQP-Remote-v1.2.2.zip from the Releases page (it brings its own), or install Python 3.8 or newer from python.org.' '缺少 Python。请用 Releases 页面里的 HQP-Remote-v1.2.2.zip（自带 Python），或者从 python.org 安装 3.8 以上的版本。' }
 Say '[1/4] Program files are complete' '[1/4] 程序文件完整' 'Green'
 
 # 3. an older copy that is still running

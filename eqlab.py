@@ -426,6 +426,7 @@ _FXC = {}
 
 _PROFILE = re.compile(r'[ \t]*<matrix_profile [^>]*?name="([^"]*)"[^>]*>.*?</matrix_profile>[ \t]*\r?\n?', re.S)
 _OLD = "|".join(list(SLOTS) + list(LEGACY))
+PIPELINES = 128                            # as many as HQPlayer writes itself
 _INVERT = "iir:type=biquad;b0=-1;b1=0;b2=0;a0=1;a1=0;a2=0"
 
 
@@ -476,22 +477,49 @@ def _make(block: str, name: str, kind: str, folder: str) -> str:
     return _BAUER.sub(r"\g<1>0\2", b) if k in ("mono", "fxh") else b
 
 
+def _simple_convolution(xml: str) -> bool:
+    """Is HQPlayer's simple convolution (the Convolution window) in use? Switched on without a file it does nothing."""
+    m = re.search(r"<convolution\b[^>]*/>|<convolution\b.*?</convolution>", xml, re.S)
+    return bool(m) and not re.match(r'<convolution\b[^>]*\benabled="0"', m.group(0)) \
+        and bool(re.search(r'="[^"]*(?:[\\/]|\.wav)[^"]*"', m.group(0), re.I))
+
+
+def _with_matrix(xml: str) -> str:
+    """In a HQPlayer whose Matrix window was never used, the settings have no pipelines at all (for example
+    just <matrix/>). Give them the neutral ones of that window: switched off, every channel to itself."""
+    m = re.search(r"<matrix(?:\s[^>]*)?/>|<matrix(?:\s[^>]*)?>.*?</matrix>", xml, re.S)
+    if m and (_attr(m.group(0).split(">")[0], "enabled") == "1" or "<pipeline " in m.group(0)):
+        return xml
+    nl = "\r\n" if "\r\n" in xml else "\n"
+    at = m.start() if m else xml.find("</engine>")
+    if at < 0:
+        return xml
+    tab = re.search(r"[ \t]*$", xml[:at]).group(0)
+    inner = tab + ("\t" if m else "\t\t")
+    rows = [f'<pipeline channel="{i}" gain="0.00" mixdown="{i}" process="" source="{i}"/>' for i in range(PIPELINES)]
+    rows += ["<post_process>", '\t<plugin enabled="0" frequency="600" level="3" preset="default" type="bauer"/>', "</post_process>"]
+    new = '<matrix enabled="0" engine="0" expand_hf="1" iir2fir="0">' + nl + "".join(inner + r + nl for r in rows)
+    if m:
+        return xml[:at] + new + tab + "</matrix>" + xml[m.end():]
+    return xml[:at] + "\t" + new + tab + "\t</matrix>" + nl + tab + xml[at:]
+
+
 def _named(xml: str) -> str:
     """HQPlayer can only switch between saved matrix profiles, and most people never saved one. Give
     the matrix in use a name: as it is ("My matrix"), or, if it is switched off, a neutral one that
     changes nothing ("Direct": left to left, right to right)."""
+    xml, given = _with_matrix(xml), xml
     m = re.search(r'([ \t]*)<matrix ([^>]*[^/>])>(.*?)</matrix>[ \t]*\r?\n?', xml, re.S)
     if not m:
         return xml
     head, body = f"<matrix {m.group(2)}>", m.group(3)
     on, name = _attr(head, "enabled") == "1", _attr(head, "name")
     names = {p.group(1) for p in _PROFILE.finditer(xml)}
-    if on and name in names or not all(_pipe(body, i) for i in range(4)):
-        return xml
+    if on and name in names or not all(_pipe(body, i) for i in (0, 1)):
+        return given
     if not on:
-        c = re.search(r"<convolution\b[^>]*>", xml)
-        if c and not re.fullmatch(r'<convolution\s*(enabled="0"[^>]*)?/>', c.group(0)):
-            return xml                     # HQPlayer's simple convolution is not meant to run beside the matrix
+        if _simple_convolution(xml):
+            return given                   # HQPlayer's simple convolution is not meant to run beside the matrix
         body = re.sub(r"<pipeline [^>]*>", lambda t: _set(t.group(0), gain="0.00", process="", source=_attr(t.group(0), "channel"),
                                                           mixdown=_attr(t.group(0), "channel")), body)
         body = re.sub(r'(<plugin enabled=")1("[^>]*type="(?:bauer|loudness)")', r"\g<1>0\2", body)
@@ -524,12 +552,12 @@ def add_slots(xml: str, folder: str, skip=()) -> tuple:
             xml = xml.replace(b, "", 1)
     for n, b in blocks:
         p = [_pipe(b, i) for i in range(4)]
-        if is_copy(n) or n in skip or not all(p):
+        if is_copy(n) or n in skip or not all(p[:2]):
             continue
         # only plain stereo: left to left, right to right, and pipelines 3 and 4 not in use
         if [(_attr(t, "source"), _attr(t, "mixdown")) for t in p[:2]] != [("0", "0"), ("1", "1")]:
             continue
-        wide = not any(_attr(t, "process") for t in p[2:])
+        wide = all(p[2:]) and not any(_attr(t, "process") for t in p[2:])
         if not b.endswith("\n"):
             b2 = b + "\n"
         else:

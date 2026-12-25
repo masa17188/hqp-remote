@@ -8,7 +8,7 @@ An unofficial **HQPlayer remote control** for your phone. Switch systems and con
 
 ![HQP Remote: now playing, convolution switching and the Roon library](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/1-play.jpg)
 
-Version 1.2.1 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
+Version 1.2.2 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
 
 > Not affiliated with Signalyst, Roon Labs or any other company named here. All names and trademarks belong to their owners.
 
@@ -25,6 +25,10 @@ Version 1.2.1 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT li
 - **Roon** (optional): queue, library, search, playlists, test tracks and a listening history.
 - **Timers, scenes and PC power**: sleep timer, weekly timers, one-tap scenes, sleep / restart / shut down, energy saver.
 - Four looks (Scientific HiFi, Gold & Marble, Champagne, Jade & Silver), English and Chinese.
+
+## New in 1.2.2
+- **Add EQ** no longer needs a matrix that was set up in HQPlayer before: if you never opened HQPlayer's Matrix window, or ticked simple convolution without a file, it used to refuse. Now one tap is enough.
+- A song cast from the phone through the Analog Workshop could fail to start if the casting helper had restarted while the song before was paused. Fixed.
 
 ## New in 1.2.1, and using it without Roon
 Roon is optional. Without it, music comes from your phone (casting) or from HQPlayer's own playlist. For HQPlayer's own playlist the page shows title and progress and all sound settings work, but it has no play or pause buttons: start and stop the music in HQPlayer on the PC. Queue, library, search, playlists, test tracks, the listening history and repeating a passage need Roon.
@@ -56,7 +60,7 @@ Roon is optional. Without it, music comes from your phone (casting) or from HQPl
 Python and Node.js come with the download; apart from the optional ffmpeg nothing else has to be installed.
 
 ## Install
-1. Download **HQP-Remote-v1.2.1.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
+1. Download **HQP-Remote-v1.2.2.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
 2. Double-click **install.bat** and choose **Yes** when Windows asks. That lets your phone connect, in your home network only. The service starts, and from now on it starts with Windows.
 3. **Scan the QR code** that opens in the browser with your phone, then add the page to the home screen.
 
@@ -65,7 +69,7 @@ Python and Node.js come with the download; apart from the optional ffmpeg nothin
 Once after that:
 - HQPlayer needs at least one saved profile: **File → Export settings…**, into the `cfgs` folder it opens.
 - Roon: **Settings → Extensions** → enable "HQP Remote".
-- Open **Tone EQ** on the phone and tap **Add EQ**. It backs up your profiles, adds the EQ and restarts HQPlayer.
+- Open **Tone EQ** on the phone and tap **Add EQ**. You don't have to set up HQPlayer's Matrix first. It backs up your profiles, adds the EQ and restarts HQPlayer.
 
 If Windows warns about an unknown publisher (the program is not signed): **Run**, or **More info → Run anyway**. The QR code page stays at `http://127.0.0.1:8765/start` on the PC.
 
@@ -128,7 +132,7 @@ HQPlayer has a DLNA renderer of its own. Some phone apps describe their songs in
 
 ## Good to know
 - **Changing the profile restarts HQPlayer** (10–20 s). HQPlayer accepts the "load configuration" command only from Signalyst's own client, so HQP Remote does the same as *File → Import settings*. Filters, rates, EQ and convolutions inside a profile change without a restart; the sound only drops out for a moment.
-- HQPlayer's simple **Convolution** page cannot be combined with the EQ. Put your convolution files under **Matrix** (left to left, right to right) instead.
+- Convolution files in HQPlayer's simple **Convolution** window cannot be combined with the EQ. Put them under **Matrix** (left to left, right to right) instead.
 - Speeds are measured while you listen, so a filter shows "not measured" until it has played for about 20 seconds.
 - The page changes HQPlayer's settings for real. It asks first before a large volume step, before stopping the music and before switching the PC off.
 
