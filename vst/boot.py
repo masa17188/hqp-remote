@@ -6,10 +6,6 @@ if H not in sys.path: sys.path.insert(0,H)
 if os.name=='nt':
     import ctypes; _q=os.path.join(P,'msvcp140.dll')
     if os.path.exists(_q) and (os.environ.get('HQPR_OWN_RUNTIME') or not os.path.exists(os.path.join(os.environ.get('SystemRoot',r'C:\Windows'),'System32','msvcp140.dll'))): ctypes.WinDLL(_q)
-def avx2():
-    """ZL Equalizer 2 is built for processors with AVX2"""
-    try: return bool(ctypes.windll.kernel32.IsProcessorFeaturePresent(40))
-    except Exception: return True
 def mac():
     """the address by which Roon recognises this computer's zone: always the same, also after an update in a new folder"""
     import hashlib

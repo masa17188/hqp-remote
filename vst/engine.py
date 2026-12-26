@@ -77,6 +77,7 @@ class Engine:
     def restore(s,d):
         r=s.rack
         for i,k in d['units'].items():
+            if i not in CATALOG: continue
             u=r.units.get(i)
             if u: u.change(k['raw']); u.pct=k['pct']; u.rev+=1
             else: s.keep[i]=k; r.need(i,True)

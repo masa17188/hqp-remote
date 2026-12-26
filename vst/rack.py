@@ -1,4 +1,4 @@
-"""Analog Workshop: four stations in series (correction, tube, tape, fun). Every station holds one effect.
+"""Analog Workshop: three stations in series (tube, tape, fun). Every station holds one effect.
 The effects work at 176.4/192 kHz; only what they ADD to the music is brought back, so with everything off the music is bit-exact."""
 import os,sys,re,json,math,time,threading,collections,subprocess,pickle,struct
 import boot,numpy as np

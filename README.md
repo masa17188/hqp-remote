@@ -8,7 +8,7 @@ An unofficial **HQPlayer remote control** for your phone. Switch systems and con
 
 ![HQP Remote: now playing, convolution switching and the Roon library](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/1-play.jpg)
 
-Version 1.2.3 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
+Version 1.2.4 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT licence](https://github.com/masa17188/hqplayer-remote/blob/main/LICENSE); some data files have their own licences, see [Credits](#credits-and-licences)
 
 > Not affiliated with Signalyst, Roon Labs or any other company named here. All names and trademarks belong to their owners.
 
@@ -17,7 +17,7 @@ Version 1.2.3 · by [Marcus17](https://github.com/masa17188), Toronto · [MIT li
 - **Systems**: your saved profiles as buttons, grouped by system (speakers, headphones …), with live convolution switching and cross-feed strength where your profile has them.
 - **Playback settings**: PCM / SDM, output rate, listening plans, and every filter and modulator with a readable name, the manual's rating and the speed measured on *your* PC.
 - **Tone EQ**: 15 kinds of music and recordings in three strengths, a Master Curve with six knobs, space effects, fixes for old recordings, night loudness. No restart.
-- **Analog Workshop** (new in 1.2): live VST effects in front of HQPlayer, for Roon and for songs cast from a phone. Tubes, tape, vinyl, a gramophone and dynamic correction, with level matching and a blind test. See [below](#analog-workshop-live-vst-effects).
+- **Analog Workshop** (new in 1.2): live VST effects in front of HQPlayer, for Roon and for songs cast from a phone. Tubes, tape, vinyl and a gramophone, with level matching and a blind test. See [below](#analog-workshop-live-vst-effects).
 - **Phone casting** (new in 1.2.1): songs from QQ Music, Bilibili and other DLNA apps play through HQPlayer, and the page shows what the file really is. See [below](#phone-casting-qq-music-bilibili-and-other-dlna-apps).
 - **Headphone calibration**: more than 6000 headphones from the open OPRA library, or your own EQ text.
 - **Legendary Ears**: hear music with the ears of well-known dummy heads, or from the chair of a broadcaster's control room.
@@ -46,7 +46,7 @@ Roon is optional. Without it, music comes from your phone (casting) or from HQPl
 
 ![A/B, blind and ABX tests, and PC power](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/5-compare.jpg)
 
-![Analog Workshop: tubes, tape, vinyl and dynamic EQ as live VST effects for HQPlayer and Roon](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/6-workshop.jpg)
+![Analog Workshop: tubes, tape and vinyl as live VST effects for HQPlayer and Roon](https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/screenshots/en/6-workshop.jpg)
 
 ## Requirements
 | | |
@@ -61,7 +61,7 @@ Roon is optional. Without it, music comes from your phone (casting) or from HQPl
 Python and Node.js come with the download; apart from the optional ffmpeg nothing else has to be installed.
 
 ## Install
-1. Download **HQP-Remote-v1.2.3.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
+1. Download **HQP-Remote-v1.2.4.zip** from [Releases](https://github.com/masa17188/hqplayer-remote/releases/latest) and unpack it to a permanent place, e.g. `D:\HQP-Remote`.
 2. Double-click **install.bat** and choose **Yes** when Windows asks. That lets your phone connect, in your home network only. The service starts, and from now on it starts with Windows.
 3. **Scan the QR code** that opens in the browser with your phone, then add the page to the home screen.
 
@@ -83,13 +83,13 @@ The whole installation on one page (A4, also for printing):
 **From a git clone**: you need Python 3.8 or newer from [python.org](https://www.python.org/downloads/). For the Roon functions also [Node.js](https://nodejs.org), and `npm install` in `roon-ext`.
 
 ## Analog Workshop: live VST effects
-The EQ and convolution in HQPlayer are fixed curves. VST plugins can react to the music: harmonics that grow with the level, tape saturation, a treble cut that only acts while a violin is harsh. HQPlayer cannot load VST plugins, so the workshop does it in front of HQPlayer:
+The EQ and convolution in HQPlayer are fixed curves. VST plugins can react to the music: harmonics that grow with the level or tape saturation. HQPlayer cannot load VST plugins, so the workshop does it in front of HQPlayer:
 
 `Roon → zone "VST" → Analog Workshop → HQPlayer (your EQ, convolution, upsampling) → DAC`
 
 `Phone app → HQPlayer Phone → Analog Workshop → HQPlayer → DAC`
 
-<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg" width="49%" alt="Poster: the Analog Workshop for HQPlayer, signal path, four stations and six recommended sets"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg" width="49%" alt="Poster: tube, tape, vinyl and dynamic EQ controls, blind test and combining effects on the phone"></a>
+<a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-1.jpg" width="49%" alt="Poster: the Analog Workshop for HQPlayer, signal path, three stations and six recommended sets"></a> <a href="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg"><img src="https://raw.githubusercontent.com/masa17188/hqplayer-remote/main/docs/posters/analog-workshop-2.jpg" width="49%" alt="Poster: tube, tape and vinyl controls, blind test and combining effects on the phone"></a>
 
 Everything it needs is in the download. Open **Analog Workshop** on the phone, start it, then once in Roon:
 1. **Settings → Setup**: switch **Enable Squeezebox Support** to Yes.
@@ -103,7 +103,6 @@ Only casting from a phone? Then skip these three steps: with [phone casting](#ph
 | Tubes | single-ended and push-pull (Airwindows), response of a 300B amplifier | Klanghelm IVGI, Voxengo Tube Amp, moenium Tube Simulator, TesslaSE mkIII |
 | Tape | clean tape (Airwindows ToTape), a real recorder (CHOW Tape Model) | FerricTDS mkIII |
 | Fun | vinyl, early digital (Airwindows), gramophone (after Gramophony) | |
-| Correction | dynamic EQ (ZL Equalizer 2) | TDR Nova, TDR Kotelnikov, MJUC jr. |
 
 - The free plugins on the right are not open source, so they cannot be included. Install the 64-bit VST3 version; it appears on the page within about 15 seconds.
 - One effect per station. Start with a recommended set, then use the big knob or open all of a plugin's controls. Save your own sets.
@@ -111,7 +110,6 @@ Only casting from a phone? Then skip these three steps: with [phone casting](#ph
 - With everything off the music data is untouched, only 3 dB lower to leave headroom.
 - Roon sends this zone PCM up to 192 kHz; higher rates and DSD are converted by Roon first. For bit-perfect DSD use your usual HQPlayer zone.
 - Changes are heard after about 2–3 seconds, and the workshop needs roughly 350 MB of memory. It opens no port to the network. It is off until you start it; "Stop the workshop" switches it off again.
-- The dynamic EQ needs a processor with AVX2 (most from 2014 on).
 
 ## Phone casting: QQ Music, Bilibili and other DLNA apps
 Tap the cast button in a music app on your phone, choose **HQPlayer Phone**, and the song plays through HQPlayer with your EQ, convolution and upsampling.
@@ -199,7 +197,7 @@ HQP Remote only exists because of [HQPlayer](https://www.signalyst.com) by Jussi
 - Program: MIT, © Marcus17.
 - `spatial/`: measurements of dummy heads and control rooms by the University of York (Apache 2.0), Meta Reality Labs and TU Berlin (CC BY 4.0), TH Köln (CC BY-SA 3.0; the changed files stay under CC BY-SA 3.0) and MIT. Details in [spatial/CREDITS.txt](spatial/CREDITS.txt).
 - Headphone EQ: [OPRA](https://github.com/opra-project/OPRA), CC BY-SA 4.0, downloaded when you first open the headphone list.
-- `vst/`: the Analog Workshop is MIT too. The release zip brings plugins and libraries by others: Airwindows Consolidated, CHOW Tape Model and pedalboard (GPL-3.0), ZL Equalizer 2 (AGPL-3.0), numpy (BSD). Versions, source code and photo credits: [vst/THIRD-PARTY.txt](vst/THIRD-PARTY.txt), [vst/photos/CREDITS.txt](vst/photos/CREDITS.txt). VST is a trademark of Steinberg Media Technologies GmbH.
+- `vst/`: the Analog Workshop is MIT too. The release zip brings plugins and libraries by others: Airwindows Consolidated, CHOW Tape Model and pedalboard (GPL-3.0), numpy (BSD). Versions, source code and photo credits: [vst/THIRD-PARTY.txt](vst/THIRD-PARTY.txt), [vst/photos/CREDITS.txt](vst/photos/CREDITS.txt). VST is a trademark of Steinberg Media Technologies GmbH.
 - `fonts/`: see the licence files in that folder (SIL Open Font License).
 - `roon-ext/`: uses the Roon API packages by Roon Labs (Apache 2.0) and their dependencies `ws` and `node-uuid` (MIT).
 - The release zip contains unchanged copies of [Python](https://www.python.org) 3.13.17 (PSF licence) and [Node.js](https://nodejs.org) 26.13.1 (MIT and others); their licences are in `runtime/`.

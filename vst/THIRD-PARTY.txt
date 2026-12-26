@@ -3,7 +3,7 @@ Analog Workshop: parts by others
 
 The workshop's own code (engine.py, rack.py, roonlink.py, catalog.py, page.html ...) is under the MIT licence of HQP Remote.
 The parts below are included in the release zip, unchanged except where noted. Together with pedalboard the running
-workshop is a work under the GNU GPL, version 3 (licenses/GPL-3.0.txt). The complete source code of every GPL and AGPL
+workshop is a work under the GNU GPL, version 3 (licenses/GPL-3.0.txt). The complete source code of every GPL
 part is available at the address given for exactly the version that is included.
 
 Folder packages
@@ -18,7 +18,6 @@ Folder plugins
                                             GPL-3.0 because of JUCE
                                             https://github.com/baconpaul/airwin2rack/tree/3117e4a
   CHOW Tape Model 2.11.4 (J. Chowdhury)     GPL-3.0    https://github.com/jatinchowdhury18/AnalogTapeModel/tree/v2.11.4
-  ZL Equalizer 2, 1.4.2 (ZL Audio)          AGPL-3.0   https://github.com/ZL-Audio/ZLEqualizer/tree/1.4.2
 
 Code
   gramo.py: rebuilt in Python after "Gramophony" by Martin Heterjag, MIT licence
@@ -28,7 +27,7 @@ Pictures: see photos/CREDITS.txt. All photos were cropped, resized and recompres
 CC BY-SA photos are under the same licence as the original.
 Font serif.woff: subset of Noto Serif SC, (c) 2017-2023 Adobe, SIL Open Font License 1.1 (https://openfontlicense.org)
 
-The free plugins that the page offers for download (TDR Nova, TDR Kotelnikov, Klanghelm IVGI and MJUC jr., Voxengo Tube Amp,
+The free plugins that the page offers for download (Klanghelm IVGI, Voxengo Tube Amp,
 moenium Tube Simulator, Variety of Sound FerricTDS and TesslaSE) are NOT included. Get them from their authors' websites.
 
 VST is a trademark of Steinberg Media Technologies GmbH. All other names belong to their owners. None of these companies
